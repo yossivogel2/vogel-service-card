@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>כרטיס שירות · פוגל שרות קירור</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6fa;--ink:#16202e;--mut:#556377;--line:#d5dde8;--blue:#1d4f91;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif}
+header{background:var(--blue);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:20px;font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+dt{color:var(--mut)}dd{margin:0;font-weight:500;white-space:pre-wrap}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 17px Heebo,Arial,sans-serif;cursor:pointer;text-decoration:none}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.6}
+label{display:block;margin-bottom:10px;font-weight:500}
+input[type=text]{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:10px;font:16px Heebo,Arial,sans-serif}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.pad{position:relative;border:2px dashed #9fb0c7;border-radius:12px;background:#fff;height:200px;touch-action:none;margin-bottom:12px}
+.pad canvas{width:100%;height:100%;display:block}
+.pad button{position:absolute;top:8px;left:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font:14px Heebo,Arial,sans-serif}
+.pad .hint{position:absolute;bottom:8px;right:12px;color:#8a97a8;font-size:14px;pointer-events:none}
+.err{color:#b3261e;font-weight:500}
+.ok{color:#17663a;font-weight:700;font-size:18px}
+.quote{background:#fde3cc;color:#7a2f05;border-radius:8px;padding:6px 10px;font-weight:700;margin-top:10px}
+.small{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>פוגל שרות קירור</h1><p id="sub">כרטיס שירות</p></header>
+<main>
+<p id="load" class="small">טוען את הכרטיס…</p>
+<p id="fail" class="err" hidden></p>
+<div id="app" hidden>
+<section>
+<h2 id="title"></h2>
+<dl id="info"></dl>
+<div id="quote" class="quote" hidden>נדרשת הצעת מחיר / המשך עבודה</div>
+</section>
+<section>
+<button type="button" class="btn" id="dl">הורדת הכרטיס (PDF)</button>
+<p class="small" style="margin:8px 0 0">הקישור הזה אישי ומציג רק את הכרטיס הזה.</p>
+</section>
+<section id="signSec" hidden>
+<h2>אישור וחתימה</h2>
+<label>שם מלא<input type="text" id="sName" autocomplete="name"></label>
+<label>תפקיד<input type="text" id="sRole"></label>
+<span class="small" style="font-weight:700">חתימה</span>
+<div class="pad" id="pad"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתמו כאן באצבע</span></div>
+<label class="chk"><input type="checkbox" id="sOk">קראתי את הכרטיס ואני מאשר/ת את העבודה שבוצעה</label>
+<p id="sErr" class="err" hidden></p>
+<button type="button" class="btn main" id="sGo">אישור וחתימה</button>
+</section>
+<section id="doneSec" hidden>
+<p class="ok" id="doneMsg">תודה, הכרטיס נחתם ונשמר.</p>
+<p class="small" style="margin:0">אפשר להוריד עכשיו את הכרטיס החתום בכפתור ההורדה.</p>
+</section>
+</div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbwcTcU9J7tVu5K5ZXPOrPpOnj8CyO5--N40kTynjxPnwObMlIAgLNlI8CJwSdCn8tET-A/exec';/* כתובת ה-Web app של סקריפט גוגל */
+const t=new URLSearchParams(location.search).get('c')||'';
+let card=null,pdfBytes=null;
+async function api(action,body){const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,action})});const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאת שרת');return j.data}
+const fmtD=s=>{if(!s)return '';const[y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:s};
+const b64ToBytes=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const bytesToB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const fileName=()=>`כרטיס שירות ${card.no} - ${card.customer}.pdf`.replace(/[\\/:*?"<>|]/g,' ');
+
+/* signature pad */
+function pad(el){const c=el.querySelector('canvas'),x=c.getContext('2d');let drawing=false,dirty=false,last=null;
+const fit=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b2a5b';dirty=false;el.querySelector('.hint').hidden=false};
+const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);c.setPointerCapture(e.pointerId);el.querySelector('.hint').hidden=true});
+c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);x.beginPath();x.moveTo(...last);x.lineTo(...p);x.stroke();last=p;dirty=true});
+['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,()=>{drawing=false}));
+el.querySelector('.clr').onclick=fit;
+return{fit,canvas:c,dirty:()=>dirty}}
+let sp=null;
+
+function render(){
+$('#sub').textContent=`כרטיס שירות מס' ${card.no}`;
+$('#title').textContent=`${card.customer}${card.site?' · '+card.site:''}`;
+const rows=[['תאריך',fmtD(card.date)],['מתקן',card.uno+(card.utype?' ('+card.utype+')':'')],['טכנאים',card.techs],['שעות',card.t1||card.t2?`${card.t1||''}–${card.t2||''}`:''],['תיאור העבודה',card.desc],['הערות',card.notes]];
+if(!card.needSign&&card.signer)rows.push(['נחתם על ידי',card.signer+(card.role?' · '+card.role:'')]);
+const dl=$('#info');dl.replaceChildren();rows.filter(r=>r[1]).forEach(([k,v])=>{const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;dl.append(a,b)});
+$('#quote').hidden=!card.quote;
+$('#signSec').hidden=!card.needSign;
+$('#load').hidden=true;$('#app').hidden=false;
+if(card.needSign&&!sp){sp=pad($('#pad'));requestAnimationFrame(sp.fit)}}
+
+$('#dl').onclick=()=>{const blob=new Blob([pdfBytes],{type:'application/pdf'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=fileName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+
+function loadLib(){return window.PDFLib?Promise.resolve(window.PDFLib):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';sc.onload=()=>res(window.PDFLib);sc.onerror=()=>rej(new Error('לא הצלחתי לטעון רכיב, נסו שוב'));document.head.append(sc)})}
+
+/* the signature block, drawn the same way as on the card */
+async function stamp(name,role){
+const [bx,by,bw,bh,W,H]=card.sigBox;
+const c=document.createElement('canvas');c.width=bw;c.height=bh;const x=c.getContext('2d');
+try{await document.fonts.load('700 20px Heebo');await document.fonts.load('400 20px Heebo')}catch(_){}
+x.fillStyle='#fff';x.fillRect(0,0,bw,bh);x.lineWidth=4;x.strokeStyle='#1b2a44';x.strokeRect(0,0,bw,bh);
+x.direction='rtl';x.textAlign='right';x.fillStyle='#16202e';
+x.font='700 18px Heebo,Arial';x.fillText('חתימת הלקוח',bw-14,30);
+x.font='400 20px Heebo,Arial';x.fillText(name+(role?' · '+role:''),bw-14,58);
+const s=sp.canvas;x.drawImage(s,20,66,bw-40,bh-94);
+const d=new Date(),p=n=>String(n).padStart(2,'0');
+x.font='400 15px Heebo,Arial';x.fillStyle='#556377';x.textAlign='center';
+x.fillText(`נחתם מרחוק בקישור אישי · ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`,bw/2,bh-10);
+const L=await loadLib();const doc=await L.PDFDocument.load(pdfBytes);const pg=doc.getPage(0);
+const sx=pg.getWidth()/W,sy=pg.getHeight()/H;
+const png=await doc.embedPng(await new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(r),'image/png')));
+pg.drawImage(png,{x:bx*sx,y:(H-by-bh)*sy,width:bw*sx,height:bh*sy});
+return await doc.save()}
+
+$('#sGo').onclick=async()=>{const e=$('#sErr');e.hidden=true;const name=$('#sName').value.trim(),role=$('#sRole').value.trim();
+const miss=[];if(!name)miss.push('שם מלא');if(!sp.dirty())miss.push('חתימה');if(!$('#sOk').checked)miss.push('אישור שקראתם את הכרטיס');
+if(miss.length){e.textContent='חסר: '+miss.join(', ');e.hidden=false;return}
+if(!card.sigBox){e.textContent='אי אפשר לחתום על הכרטיס הזה בקישור. פנו למשרד.';e.hidden=false;return}
+const b=$('#sGo');b.disabled=true;b.textContent='שומר…';
+try{const out=await stamp(name,role);await api('csign',{t,name,role,pdf:bytesToB64(out)});
+pdfBytes=out;card.needSign=false;card.signer=name;card.role=role;render();$('#doneSec').hidden=false;$('#doneSec').scrollIntoView({behavior:'smooth'})}
+catch(err){e.textContent='החתימה לא נשמרה: '+err.message;e.hidden=false}
+finally{b.disabled=false;b.textContent='אישור וחתימה'}};
+
+(async()=>{if(!t||!API){$('#load').hidden=true;$('#fail').textContent='הקישור לא תקין.';$('#fail').hidden=false;return}
+try{card=await api('cview',{t});pdfBytes=b64ToBytes(card.pdf);delete card.pdf;render()}
+catch(err){$('#load').hidden=true;$('#fail').textContent=err.message;$('#fail').hidden=false}})();
+}
+</script>
+</body>
+</html>
