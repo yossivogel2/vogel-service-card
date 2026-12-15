@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כרטיס שירות דיגיטלי</title>
+<meta name="claude:search" content="טופס כרטיס שירות דיגיטלי לטכנאי קירור ומיזוג, למילוי בטלפון או בטאבלט. הטכנאי ממלא ממצאים, חומרים, מדידות ותמונות, הלקוח חותם על המסך, ונוצר PDF בעיצוב כרטיס שירות. דומה לטופס דוח שירות שטח עם חתימה דיגיטלית.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0f1622);--card:light-dark(#fff,#172131);--ink:light-dark(#17202b,#e7edf5);--mut:light-dark(#4a5566,#a9b5c6);--line:light-dark(#c9d1dc,#33445c);--blue:#1d4f91;--blue2:light-dark(#e6f0fb,#1c3352);--org:#c9600a;--field:light-dark(#fff,#0f1828)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:16px 16px 14px}
+header .in,main{max-width:760px;margin:0 auto}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{margin:0;font-size:21px;white-space:nowrap;font-weight:800;line-height:1.1}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+nav{display:flex;gap:6px}
+nav button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:0 10px;min-height:40px;font:500 14px Heebo,sans-serif}
+nav button[aria-pressed=true]{background:#fff;color:var(--blue)}
+main{padding:14px 12px 120px;display:grid;gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+h2{margin:0;font-size:17px;color:light-dark(var(--blue),#8fb8ee);font-weight:800}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}
+input,select,textarea{font:16px Heebo,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #6aa3e6;outline-offset:1px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:var(--ink);min-height:44px}
+.chk input{width:24px;height:24px;min-height:0;accent-color:var(--blue)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{display:block}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-size:15px;color:var(--ink);font-weight:500}
+.seg input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg input:focus-visible+span{outline:3px solid #6aa3e6}
+button{cursor:pointer}
+.btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font:700 16px Heebo,sans-serif;background:var(--blue2);color:var(--ink)}
+.btn.main{background:var(--org);color:#fff;font-size:18px;font-weight:800;min-height:56px}
+.btn.blue{background:var(--blue);color:#fff}
+.small{font-size:13px;color:var(--mut);margin:0}
+.parts{display:grid;gap:8px}
+.part{display:grid;grid-template-columns:minmax(0,1fr) 60px 82px 44px;gap:6px}
+.unit{position:relative}.unit input{padding-left:30px}.unit i{position:absolute;left:10px;bottom:11px;font-style:normal;font-weight:700;color:var(--mut);pointer-events:none}
+.amp{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}.amp b{font-size:14px;color:var(--mut)}
+.tmw{display:flex;gap:6px;align-items:end}.tmw label{flex:1}.now{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:9px;min-height:44px;padding:0 10px;font:500 14px Heebo,sans-serif}
+.ro{background:var(--blue2);font-weight:700}
+.tm{cursor:pointer;text-align:center;font-weight:700;font-size:18px}
+.wheels{direction:ltr;display:flex;justify-content:center;align-items:center;gap:6px;position:relative;height:220px}
+.wheels:before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;background:var(--blue2);border-radius:10px;z-index:0}
+.wh{position:relative;z-index:1;width:84px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wh::-webkit-scrollbar{display:none}
+.wh div{height:44px;line-height:44px;text-align:center;font-size:26px;font-weight:700;scroll-snap-align:center}
+.colon{position:relative;z-index:1;font-size:26px;font-weight:800}
+.x{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:9px;font-size:20px;min-height:44px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--blue2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px}
+.add{aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:light-dark(var(--blue),#8fb8ee);font-size:15px;cursor:pointer;text-align:center;padding:6px}
+.pad{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;height:160px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;border-radius:10px}
+.pad .clr{position:absolute;top:6px;left:6px;border:0;background:#eef2f7;color:#17202b;border-radius:8px;padding:0 10px;min-height:34px;font:500 13px Heebo,sans-serif}
+.pad .hint{position:absolute;bottom:8px;right:10px;color:#8995a6;font-size:13px;pointer-events:none}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.bar .main{flex:1}
+.err{color:light-dark(#b3261e,#ff9b93);font-size:14px;font-weight:700;margin:0}
+.ov{position:fixed;inset:0;background:rgba(10,15,25,.6);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:5}
+.ov.on{display:flex}
+.dlg{background:var(--card);border-radius:16px;padding:16px;max-width:560px;width:100%;display:grid;gap:12px}
+.dlg h2{font-size:20px}
+.dlg img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.acts{display:grid;gap:8px}
+.list{display:grid;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
+.item b{font-size:16px}
+.item .m{font-size:14px;color:var(--mut)}
+.item button{justify-self:start;margin-top:6px}
+.tot{font-size:14px;font-weight:700;color:var(--ink);align-self:end;padding-bottom:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="top"><h1>כרטיס שירות</h1>
+<nav aria-label="תפריט"><button type="button" id="tNew" aria-pressed="true">כרטיס</button><button type="button" id="tHist" aria-pressed="false">היסטוריה</button><button type="button" id="tSet" aria-pressed="false">הגדרות</button></nav></div>
+<p id="sub">פוגל שרות קירור · כרטיס מס' <span id="noTop">—</span></p>
+</div></header>
+
+<main id="vNew">
+<form id="f" autocomplete="off" novalidate>
+<div style="display:grid;gap:12px">
+<section>
+<h2>פרטי הקריאה</h2>
+<div class="row">
+<label>מספר כרטיס (אוטומטי)<input name="no" id="no" readonly class="ro"></label>
+<label>תאריך<input type="date" name="date" id="date"></label>
+</div>
+<label>לקוח (לכבוד) *<input name="customer"></label>
+<label>אתר / כתובת<input name="site"></label>
+<div class="row">
+<label>סוג המתקן<input name="utype" list="utypes"></label>
+<label>מספר מתקן *<input name="uno" inputmode="numeric"></label>
+</div>
+<div class="row">
+<label>סוג הגז שבו מופעל המתקן<input name="gas" list="gases" placeholder="R404A"></label>
+<label>טכנאים<input name="techs" id="techs"></label>
+</div>
+<label>מייל הלקוח (לשליחת העותק)<input name="email" type="email" inputmode="email" dir="ltr"></label>
+<input type="hidden" name="clientId">
+<div id="uInfo" class="amp" hidden></div>
+</section>
+
+<section>
+<h2>תלונת לקוח, ממצאים, תיאור העבודה *</h2>
+<label><span hidden>תיאור</span><textarea name="desc" aria-label="תלונת לקוח, ממצאים, תיאור העבודה"></textarea></label>
+</section>
+
+<section>
+<h2>שעות עבודה וחומרים</h2>
+<div class="row">
+<div class="tmw"><label>שעת התחלה<input name="t1" class="tm" readonly placeholder="בחירת שעה"></label><button type="button" class="now" data-t="t1">עכשיו</button></div>
+<div class="tmw"><label>שעת סיום<input name="t2" class="tm" readonly placeholder="בחירת שעה"></label><button type="button" class="now" data-t="t2">עכשיו</button></div>
+</div>
+<div class="tot" id="tot"></div>
+<div class="row3">
+<label>גז (ק"ג)<input name="gaskg" inputmode="decimal"></label>
+<label>שמן (ליטר)<input name="oil" inputmode="decimal"></label>
+<label>סוג שמן<input name="oiltype"></label>
+</div>
+<div class="row">
+<label>חומרי הלחמה / סוג<input name="braze"></label>
+<label>חומרי ייבוש / סוג / כמות<input name="drier"></label>
+</div>
+<div class="seg" role="group" aria-label="חנקן יבש">
+<span class="small" style="align-self:center;font-weight:700">חנקן יבש:</span>
+<label><input type="radio" name="n2" value="כן"><span>כן</span></label>
+<label><input type="radio" name="n2" value="לא"><span>לא</span></label>
+</div>
+<div style="display:grid;gap:6px"><span class="small" style="font-weight:700">חומרים וחלקים אחרים</span>
+<div class="parts" id="parts"></div>
+<button type="button" class="btn" id="addPart">+ הוספת חלק</button>
+<p class="small" id="ptot">כמות ומחיר ליחידה. המחירים לא כוללים מע"מ ועבודה.</p></div>
+</section>
+
+<section>
+<h2>מדידות</h2>
+<div class="row3" id="meas"></div>
+<div class="amp"><b>דוח מדידות מפילדפיס (לא חובה)</b>
+<span class="small">מייצאים מאפליקציית Job Link דוח PDF ומצרפים כאן. הוא יתווסף בסוף ה-PDF של הכרטיס.</span>
+<label class="btn" for="fpIn" style="display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:16px">צירוף דוח PDF</label>
+<input type="file" id="fpIn" accept="application/pdf,.pdf" hidden>
+<div id="fpBox" hidden style="display:flex;gap:8px;align-items:center"><span id="fpName" style="flex:1;overflow-wrap:anywhere;font-size:14px"></span><button type="button" class="x" id="fpDel" aria-label="הסרת הדוח" style="width:44px">×</button></div>
+</div>
+</section>
+
+<section>
+<h2>תמונות והערות</h2>
+<div class="photos" id="photos"><label class="add" for="file">+ צילום / תמונה</label></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<label>הערות<textarea name="notes" style="min-height:80px"></textarea></label>
+<label class="chk"><input type="checkbox" name="tested">המתקן נבדק בעבודה</label>
+<label class="chk"><input type="checkbox" name="quote">נדרשת הצעת מחיר / המשך עבודה</label>
+</section>
+
+<section>
+<h2>חתימות</h2>
+<div class="row">
+<label>שם החותם *<input name="signer"></label>
+<label>תפקיד החותם<input name="role"></label>
+</div>
+<span class="small" style="font-weight:700">חתימת הלקוח *</span>
+<div class="pad" id="padC"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתמו כאן באצבע</span></div>
+<span class="small" style="font-weight:700">חתימת הטכנאי</span>
+<div class="pad" id="padT"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתימת הטכנאי</span></div>
+</section>
+<p class="err" id="err" hidden></p>
+</div>
+</form>
+</main>
+
+<main id="vHist" hidden>
+<label>חיפוש לפי מספר מתקן, לקוח או מספר כרטיס<input id="q" type="search"></label>
+<div class="list" id="list"></div>
+<p class="small">ההיסטוריה כאן שמורה במכשיר הזה בלבד. בשלב 2 היא תישמר במערכת המרכזית ותהיה זמינה לכולם.</p>
+</main>
+
+<main id="vLogin" hidden>
+<section>
+<h2>כניסה</h2>
+<label>הקוד האישי (אותו קוד כמו באפליקציית המלאי)<input id="lCode" type="password" inputmode="numeric" autocomplete="off"></label>
+<button type="button" class="btn blue" id="lGo">כניסה</button>
+<p class="err" id="lErr" hidden></p>
+</section>
+</main>
+<main id="vSet" hidden>
+<section>
+<h2>הגדרות</h2>
+<label>מספר התחלתי לכרטיסים (מגדירים פעם אחת, ממשיך את פנקסי הנייר)<input id="sNo" inputmode="numeric"></label>
+<p class="small">מכאן והלאה כל כרטיס מקבל את המספר הבא אוטומטית.</p>
+<label>שם הטכנאי (ימולא אוטומטית)<input id="sTech"></label>
+<div id="sLocal" style="display:grid;gap:10px"><button type="button" class="btn blue" id="sSave">שמירה</button></div>
+<div id="sSrv" hidden style="display:grid;gap:10px"><p style="margin:0">מחובר כ: <b id="sWho"></b></p><p class="small">מספרי הכרטיסים נקבעים בשרת ומשותפים לכל הטכנאים.</p><button type="button" class="btn" id="sOut">יציאה</button></div>
+<p class="small" id="sMsg"></p>
+</section>
+</main>
+
+<div class="bar" id="bar"><div class="in">
+<button type="button" class="btn" id="reset">ניקוי</button>
+<button type="button" class="btn main" id="finish">סיום ויצירת PDF</button>
+</div></div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="dlg">
+<h2 id="dT">הכרטיס מוכן</h2>
+<p class="small" id="dMsg"></p>
+<img id="prev" alt="תצוגה מקדימה של כרטיס השירות">
+<div class="acts">
+<button type="button" class="btn main" id="share">שמירה / שליחה של ה-PDF</button>
+<a class="btn blue" id="wa" href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none">הודעת סיכום בווצאפ</a>
+<button type="button" class="btn" id="newCard">כרטיס חדש</button>
+<button type="button" class="btn" id="close">חזרה לעריכה</button>
+</div>
+<p class="err" id="dErr" hidden></p>
+</div></div>
+
+<div class="ov" id="tp" role="dialog" aria-modal="true" aria-labelledby="tpT"><div class="dlg" style="max-width:360px;margin-top:20vh">
+<h2 id="tpT">בחירת שעה</h2>
+<div class="wheels"><div class="wh" id="whH" tabindex="0" aria-label="שעות"></div><span class="colon">:</span><div class="wh" id="whM" tabindex="0" aria-label="דקות"></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button type="button" class="btn" id="tpNow">עכשיו</button><button type="button" class="btn" id="tpNo">ביטול</button><button type="button" class="btn blue" id="tpOk">אישור</button></div>
+</div></div>
+<datalist id="gases"><option>R404A</option><option>R134a</option><option>R410A</option><option>R407C</option><option>R448A</option><option>R449A</option><option>R507</option><option>R22</option><option>R32</option><option>R290</option><option>R744 (CO2)</option></datalist>
+<datalist id="utypes"><option>חדר קירור</option><option>חדר הקפאה</option><option>מכונת קרח</option><option>מזגן מפוצל</option><option>מיני מרכזי</option><option>צ'ילר</option><option>ויטרינה</option><option>מייבש</option><option>מעבה</option></datalist>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbwcTcU9J7tVu5K5ZXPOrPpOnj8CyO5--N40kTynjxPnwObMlIAgLNlI8CJwSdCn8tET-A/exec';/* כתובת ה-Web app של סקריפט גוגל. ריק = מצב הדגמה במכשיר בלבד */
+const K={draft:'sc_draft_v1',hist:'sc_hist_v1',set:'sc_set_v1',user:'sc_user_v1'};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const MEAS=[['m7','לחץ יניקה'],['m6','לחץ דחיסה'],['m4',"טמפ' סביבה"],['m8','תפוקה / זמן מחזור'],['a1','פאזה 1'],['a2','פאזה 2'],['a3','פאזה 3']];
+const f=$('#f');
+$('#meas').innerHTML=MEAS.filter(m=>m[0][0]==='m').map(([k,l])=>`<label>${l}<input name="${k}" inputmode="decimal"></label>`).join('')+`<div class="amp" style="grid-column:1/-1"><b>אמפר מדחס</b><div class="row3">${[1,2,3].map(n=>`<label class="unit">פאזה ${n}<input name="a${n}" inputmode="decimal"><i>A</i></label>`).join('')}</div></div>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+let settings=ls.get(K.set,{next:'',tech:''});
+let photos=[],fp=null;
+let me=ls.get(K.user,null);
+async function api(action,body={}){const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,action,code:me&&me.code})});const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאת שרת');return j.data}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* parts */
+function addPart(n='',q='',pr=''){const d=document.createElement('div');d.className='part';d.innerHTML=`<input aria-label="שם החלק" placeholder="שם החלק"><input aria-label="כמות" placeholder="כמות" inputmode="decimal"><input aria-label="מחיר ליחידה בשקלים" placeholder="₪ ליח'" inputmode="decimal"><button type="button" class="x" aria-label="הסרת חלק">×</button>`;const[a,b,c]=d.querySelectorAll('input');a.value=n;b.value=q;c.value=pr;d.querySelector('button').onclick=()=>{d.remove();save();ptot()};$('#parts').append(d)}
+const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?0:x};
+const money=x=>'₪'+(Math.round(x*100)/100).toLocaleString('he-IL');
+const partsSum=ps=>ps.reduce((t,p)=>t+num(p.p)*(p.q?num(p.q):1),0);
+function ptot(){const s=partsSum(getParts());$('#ptot').textContent=(s?'סה"כ חלקים: '+money(s)+'. ':'כמות ומחיר ליחידה. ')+'המחירים לא כוללים מע"מ ועבודה.'}
+$('#addPart').onclick=()=>{addPart();$('#parts .part:last-child input').focus()};
+const getParts=()=>[...document.querySelectorAll('#parts .part')].map(p=>{const[a,b,c]=p.querySelectorAll('input');return{n:a.value.trim(),q:b.value.trim(),p:c.value.trim()}}).filter(p=>p.n);
+
+/* signature pads */
+function pad(el){const c=el.querySelector('canvas'),x=c.getContext('2d');let drawing=false,dirty=false,last=null;
+function size(){const r=c.getBoundingClientRect();if(!r.width)return;const keep=dirty?c.toDataURL():null;c.width=r.width*2;c.height=r.height*2;x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#10182a';if(keep){const i=new Image();i.onload=()=>x.drawImage(i,0,0,c.width,c.height);i.src=keep}}
+const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);c.setPointerCapture(e.pointerId);x.beginPath();x.arc(last[0],last[1],2.5,0,7);x.fillStyle='#10182a';x.fill();dirty=true;el.querySelector('.hint').hidden=true});
+c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p});
+const end=()=>{if(drawing){drawing=false;save()}};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+el.querySelector('.clr').onclick=()=>{x.clearRect(0,0,c.width,c.height);dirty=false;el.querySelector('.hint').hidden=false;save()};
+const ro=new ResizeObserver(size);ro.observe(c);
+return{get empty(){return!dirty},url(){return dirty?c.toDataURL('image/png'):''},load(u){if(!u)return;dirty=true;el.querySelector('.hint').hidden=true;const i=new Image();i.onload=()=>{size();x.drawImage(i,0,0,c.width,c.height)};i.src=u},clear(){x.clearRect(0,0,c.width,c.height);dirty=false;el.querySelector('.hint').hidden=false}}}
+const padC=pad($('#padC')),padT=pad($('#padT'));
+
+/* photos */
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};i.onerror=()=>{URL.revokeObjectURL(u);res(null)};i.src=u})}
+$('#file').onchange=async e=>{for(const fl of e.target.files){const d=await shrink(fl);if(d)photos.push(d)}e.target.value='';drawPhotos()};
+function drawPhotos(){const box=$('#photos');box.querySelectorAll('.ph').forEach(n=>n.remove());photos.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';d.innerHTML=`<img alt="תמונה ${i+1}"><button type="button" aria-label="הסרת תמונה ${i+1}">×</button>`;d.querySelector('img').src=p;d.querySelector('button').onclick=()=>{photos.splice(i,1);drawPhotos()};box.insertBefore(d,box.querySelector('.add'))})}
+
+$('#fpIn').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;fp={name:fl.name,buf:await fl.arrayBuffer()};$('#fpName').textContent=fl.name;$('#fpBox').hidden=false};
+$('#fpDel').onclick=()=>{fp=null;$('#fpBox').hidden=true};
+function loadLib(){return window.PDFLib?Promise.resolve(window.PDFLib):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';sc.onload=()=>res(window.PDFLib);sc.onerror=()=>rej(new Error('lib'));document.head.append(sc)})}
+async function mergeFp(blob){const L=await loadLib();const out=await L.PDFDocument.load(await blob.arrayBuffer());const src=await L.PDFDocument.load(fp.buf.slice(0),{ignoreEncryption:true});const pg=await out.copyPages(src,src.getPageIndices());pg.forEach(x=>out.addPage(x));return new Blob([await out.save()],{type:'application/pdf'})}
+/* form state */
+function data(){const o={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')o[el.name]=el.checked;else if(el.type==='radio'){if(el.checked)o[el.name]=el.value}else o[el.name]=el.value.trim()}o.parts=getParts();o.sigC=padC.url();o.sigT=padT.url();return o}
+function fill(o){f.reset();$('#parts').innerHTML='';for(const el of f.elements){if(!el.name||!(el.name in o))continue;if(el.type==='checkbox')el.checked=!!o[el.name];else if(el.type==='radio')el.checked=o[el.name]===el.value;else el.value=o[el.name]}(o.parts||[]).forEach(p=>addPart(p.n,p.q,p.p));ptot();padC.clear();padT.clear();padC.load(o.sigC);padT.load(o.sigT);hours()}
+function nextNo(){return API?'':(settings.next||'1')}
+function blank(){fill({no:nextNo(),date:today(),techs:API&&me?me.name:(settings.tech||''),clientId:uid()});$('#uInfo').hidden=true;photos=[];fp=null;$('#fpBox').hidden=true;drawPhotos();$('#noTop').textContent=nextNo()||'יינתן בסיום';$('#err').hidden=true}
+let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>ls.set(K.draft,data()),300)}
+f.addEventListener('input',e=>{if(e.target.classList.contains('tm')){const d=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d}if(e.target.closest('#parts'))ptot();save();hours()});
+f.addEventListener('focusout',e=>{const t=e.target;if(!t.classList.contains('tm')||!t.value)return;let d=t.value.replace(/\D/g,'');if(d.length<=2)d=d.padStart(2,'0')+'00';else if(d.length===3)d='0'+d;let h=Math.min(23,+d.slice(0,2)),m=Math.min(59,+d.slice(2,4));t.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');hours();save()});
+const pad2=n=>String(n).padStart(2,'0');
+$('#whH').innerHTML=Array.from({length:24},(_,i)=>`<div>${pad2(i)}</div>`).join('');
+$('#whM').innerHTML=Array.from({length:60},(_,i)=>`<div>${pad2(i)}</div>`).join('');
+let tpFor=null;
+const wSet=(el,v)=>{el.scrollTop=v*44};const wGet=el=>Math.max(0,Math.min(el.children.length-1,Math.round(el.scrollTop/44)));
+function tpSet(h,m){wSet($('#whH'),h);wSet($('#whM'),m)}
+function tpOpen(name){tpFor=name;$('#tp').classList.add('on');const v=f[name].value,n=new Date();if(/^\d\d:\d\d$/.test(v))tpSet(+v.slice(0,2),+v.slice(3));else tpSet(n.getHours(),n.getMinutes());$('#tpOk').focus()}
+document.querySelectorAll('.tm').forEach(i=>{i.addEventListener('click',()=>tpOpen(i.name));i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tpOpen(i.name)}})});
+[$('#whH'),$('#whM')].forEach(w=>{w.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();wSet(w,wGet(w)+(e.key==='ArrowDown'?1:-1))}});w.addEventListener('click',e=>{const i=[...w.children].indexOf(e.target);if(i>=0)w.scrollTo({top:i*44,behavior:'smooth'})})});
+$('#tpNow').onclick=()=>{const n=new Date();tpSet(n.getHours(),n.getMinutes())};
+$('#tpNo').onclick=()=>$('#tp').classList.remove('on');
+$('#tpOk').onclick=()=>{f[tpFor].value=pad2(wGet($('#whH')))+':'+pad2(wGet($('#whM')));$('#tp').classList.remove('on');hours();save();f[tpFor].focus()};
+document.querySelectorAll('.now').forEach(b=>b.onclick=()=>{const n=new Date();f[b.dataset.t].value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');hours();save()});
+function mins(){const a=f.t1.value,b=f.t2.value;if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return null;let m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;return m}
+function hrsTxt(){const m=mins();return m==null?'':`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} שעות`}
+function hours(){$('#tot').textContent=hrsTxt()?'סה"כ '+hrsTxt():''}
+
+/* canvas card */
+const W=1240,H=1754,M=56;
+let ctx;
+function font(s,b){ctx.font=`${b?700:400} ${s}px Heebo, Arial, sans-serif`}
+function T(t,x,y,s=22,b=false,al='right',col='#111',dir){font(s,b);ctx.fillStyle=col;ctx.textAlign=al;ctx.direction=dir||(al==='left'?'ltr':'rtl');ctx.fillText(String(t??''),x,y)}
+function wrap(t,w,s,b=false){font(s,b);const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>w&&line){out.push(line);line=wd}else line=tr});out.push(line)});return out}
+function box(x,y,w,h,lw=2){ctx.lineWidth=lw;ctx.strokeStyle='#1b2a44';ctx.strokeRect(x,y,w,h)}
+const loadImg=u=>new Promise(r=>{if(!u)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+async function drawCard(o){const c=document.createElement('canvas');c.width=W;c.height=H;ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+const R=W-M,CW=W-2*M,blue='#1d4f91';
+T('פוגל שרות קירור בע"מ',R,92,46,true,'right',blue);
+T('ביצוע שרות ושיווק מתקני מיזוג אויר, קירור, חימום, מכונות קרח, ייבוש,',R,128,17);
+T('הרטבה לתעשייה ולמחקר · גלוסקא 5, אזור התעשייה החדש, ראשון לציון',R,152,17);
+T('Vogel Refrigeration Service Co. Ltd.',M,92,26,true,'left',blue);
+T('Tel: 03-9612370 · Fax: 03-9612372 · vogel@vogel.co.il',M,124,16,false,'left');
+T('SERVICE SLIP',M,152,16,true,'left');
+ctx.fillStyle=blue;ctx.fillRect(M,176,CW,4);
+T('כרטיס שרות',W/2,234,40,true,'center',blue);
+T('מס\' '+(o.no||'—'),M,232,28,true,'left','#b3261e');
+T('תאריך: '+fmtD(o.date),R,232,22,true);
+let y=262;
+box(M,y,CW,64);T('לכבוד:',R-14,y+40,22,true);T((o.customer||'')+(o.site?'  ·  '+o.site:''),R-110,y+40,24);
+y+=80;
+const hd=[['סוג המתקן',o.utype],['מספרו',o.uno],['טכנאים',o.techs],['תאריך',fmtD(o.date)],['סוג הגז',o.gas]];const bw=CW/5;
+hd.forEach(([l,v],i)=>{const x=R-(i+1)*bw;box(x,y,bw,92);ctx.fillStyle='#eef3fa';ctx.fillRect(x+2,y+2,bw-4,34);T(l,x+bw/2,y+27,18,true,'center');const lines=wrap(v,bw-16,22);T(lines[0]||'',x+bw/2,y+70,22,false,'center')});
+y+=106;
+ctx.fillStyle='#eef3fa';ctx.fillRect(M,y,CW,40);box(M,y,CW,40,1.5);T('הננו מתחייבים לשלם עבור דו"ח זה לפי מחירון חברת שרות קירור בע"מ',W/2,y+28,18,false,'center');
+y+=56;
+const top=y,hgt=760,rw=650,lw=CW-rw-16,lx=M,rx=R-rw;
+box(rx,top,rw,hgt);T('תלונת לקוח, ממצאים, תיאור העבודה:',R-14,top+34,20,true);
+ctx.strokeStyle='#c9d3e3';ctx.lineWidth=1;for(let ly=top+82;ly<top+hgt-10;ly+=36){ctx.beginPath();ctx.moveTo(rx+12,ly);ctx.lineTo(R-12,ly);ctx.stroke()}
+wrap(o.desc,rw-30,21).slice(0,19).forEach((ln,i)=>T(ln,R-16,top+76+i*36,21));
+box(lx,top,lw,hgt);let ly=top+36;const lr=lx+lw-14;
+const kv=(k,v)=>{const lines=wrap(v,lw-28,20);T(k,lr,ly,18,true,'right','#3a4659');ly+=28;lines.slice(0,3).forEach(l=>{T(l||'—',lr,ly,20);ly+=28});ly+=8};
+kv('שעות עבודה אצל הלקוח',(o.t1&&o.t2)?`${o.t1}–${o.t2} (${hrsTxt()})`:'');
+kv('כמות הגז / שמן',`${o.gaskg?o.gaskg+' ק"ג':'—'}   ·   שמן: ${o.oil?o.oil+' ליטר':'—'}${o.oiltype?' ('+o.oiltype+')':''}`);
+kv('חומרי הלחמה / סוג · חנקן יבש',`${o.braze||'—'}   ·   חנקן: ${o.n2||'—'}`);
+kv('חומרי ייבוש / סוג / כמות',o.drier);
+T('חומרים וחלקים אחרים',lr,ly,18,true,'right','#3a4659');ly+=28;
+(o.parts.length?o.parts:[{n:'—',q:''}]).slice(0,6).forEach(p=>{T('• '+p.n+(p.q?'  × '+p.q:'')+(p.p?'  ·  '+money(num(p.p))+' ליח\'':''),lr,ly,20);ly+=28});const pst=partsSum(o.parts);if(pst){T('סה"כ חלקים: '+money(pst),lr,ly,20,true);ly+=26;T('לא כולל מע"מ ועבודה',lr,ly,16,false,'right','#3a4659');ly+=24}ly+=10;
+ctx.fillStyle='#eef3fa';ctx.fillRect(lx+2,ly-4,lw-4,40);T('המתקן נבדק בעבודה: '+(o.tested?'כן':'לא'),lr,ly+24,19,true);ly+=52;
+T('הערות:',lr,ly,18,true,'right','#3a4659');ly+=28;wrap(o.notes,lw-28,19).slice(0,Math.max(1,Math.floor((top+hgt-ly-10)/27))).forEach(l=>{T(l,lr,ly,19);ly+=27});
+y=top+hgt+18;
+const mw=CW/MEAS.length;
+MEAS.forEach(([k,l],i)=>{const x=R-(i+1)*mw,amp=k[0]==='a';box(x,y+(amp?36:0),mw,amp?92:128,1.5);ctx.fillStyle='#eef3fa';ctx.fillRect(x+1,y+(amp?37:1),mw-2,amp?34:70);if(amp)T(l,x+mw/2,y+60,15,true,'center');else wrap(l,mw-10,18,true).slice(0,3).forEach((t,j)=>T(t,x+mw/2,y+26+j*22,18,true,'center'));T(o[k]?o[k]+(amp?' A':''):'',x+mw/2,y+108,22,false,'center','#111',amp?'ltr':'rtl')});{const ax=R-MEAS.length*mw;box(ax,y,mw*3,36,1.5);ctx.fillStyle='#e0e9f6';ctx.fillRect(ax+1,y+1,mw*3-2,34);T('אמפר מדחס',ax+mw*1.5,y+25,17,true,'center')}
+y+=148;
+if(o.fp){T('מצורף דוח מדידות מפילדפיס בעמודים הבאים',R,y,18,true,'right','#1d4f91');y+=26}
+if(o.quote){ctx.fillStyle='#fde3cc';ctx.fillRect(M,y,CW,44);T('נדרשת הצעת מחיר / המשך עבודה',W/2,y+30,22,true,'center','#7a2f05');y+=58}
+const sh=150,sw=(CW-20)/2;
+box(R-sw,y,sw,sh+70);T('חתימת הלקוח',R-14,y+30,18,true);T(`${o.signer||''}${o.role?' · '+o.role:''}`,R-14,y+58,20);
+const sc=await loadImg(o.sigC);if(sc)ctx.drawImage(sc,R-sw+20,y+66,sw-40,sh-6);
+box(M,y,sw,sh+70);T('חתימת הטכנאי',M+sw-14,y+30,18,true);T(o.techs||'',M+sw-14,y+58,20);
+const st=await loadImg(o.sigT);if(st)ctx.drawImage(st,M+20,y+66,sw-40,sh-6);
+T('Service is our Strategy · השרות הוא אסטרטגיה',W/2,H-34,18,true,'center',blue);
+return c}
+async function drawPhotoPages(o,ph){const pages=[];for(let s=0;s<ph.length;s+=4){const c=document.createElement('canvas');c.width=W;c.height=H;ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+T(`תמונות · כרטיס שרות מס' ${o.no||'—'} · ${o.customer||''} · מתקן ${o.uno||''}`,W-M,90,26,true,'right','#1d4f91');
+const cw=(W-2*M-24)/2,chh=(H-200-24)/2;
+for(let i=0;i<4&&s+i<ph.length;i++){const im=await loadImg(ph[s+i]);if(!im)continue;const cx=W-M-(i%2+1)*cw-(i%2)*24,cy=130+Math.floor(i/2)*(chh+24);const k=Math.min(cw/im.width,chh/im.height),w=im.width*k,h=im.height*k;ctx.drawImage(im,cx+(cw-w)/2,cy+(chh-h)/2,w,h);box(cx,cy,cw,chh,1)}
+pages.push(c)}return pages}
+
+/* minimal PDF from JPEG pages */
+async function jpeg(c){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));return new Uint8Array(await b.arrayBuffer())}
+async function makePdf(canvases){const enc=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+const n=canvases.length,pw=595.28,phh=841.89;put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+const obj=(id,body)=>{off[id]=len;put(`${id} 0 obj\n`);body();put('\nendobj\n')};
+obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+obj(2,()=>put(`<< /Type /Pages /Count ${n} /Kids [${canvases.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));
+for(let i=0;i<n;i++){const p=3+i*3,img=await jpeg(canvases[i]),cs=`q ${pw} 0 0 ${phh} 0 0 cm /Im0 Do Q`;
+obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${phh}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+obj(p+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${canvases[i].width} /Height ${canvases[i].height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);put(img);put('\nendstream')})}
+const total=3+n*3,xref=len;let x=`xref\n0 ${total}\n0000000000 65535 f \n`;for(let i=1;i<total;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';put(x);put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+return new Blob(parts,{type:'application/pdf'})}
+
+/* finish */
+let cur=null;
+$('#finish').onclick=async()=>{const o=data(),miss=[];if(!o.customer)miss.push('לקוח');if(!o.uno)miss.push('מספר מתקן');if(!o.desc)miss.push('תיאור העבודה');if(!o.signer)miss.push('שם החותם');if(!o.sigC)miss.push('חתימת לקוח');
+const e=$('#err');if(miss.length){e.textContent='חסר: '+miss.join(', ');e.hidden=false;e.scrollIntoView({behavior:'smooth',block:'center'});return}e.hidden=true;
+const b=$('#finish');b.disabled=true;
+try{await document.fonts.load('700 20px Heebo');await document.fonts.load('400 20px Heebo')}catch(_){}
+o.fp=!!fp;o.partsTotal=partsSum(o.parts)||'';let fpWarn='',srvMsg='';
+try{
+if(API){b.textContent='מקבל מספר כרטיס…';const slim={...o};delete slim.sigC;delete slim.sigT;const r=await api('allocate',{card:slim});o.no=String(r.no);f.no.value=o.no;$('#noTop').textContent=o.no;save()}
+b.textContent='יוצר PDF…';
+const card=await drawCard(o),pp=await drawPhotoPages(o,photos);let pdf=await makePdf([card,...pp]);if(fp){try{pdf=await mergeFp(pdf)}catch(_){fpWarn='לא הצלחתי לצרף את דוח פילדפיס, הכרטיס נוצר בלעדיו. '}}
+cur={o,pdf,name:`כרטיס שרות ${o.no||''} - ${o.customer} - מתקן ${o.uno}.pdf`.replace(/[\\/:*?"<>|]/g,' ')};
+$('#prev').src=card.toDataURL('image/jpeg',.7);
+if(API){b.textContent='שולח למשרד…';const slim={...o};delete slim.sigC;delete slim.sigT;const r=await api('upload',{card:slim,pdf:await b64(pdf)});
+srvMsg='נשמר בתיק המתקן'+(r.mailed&&r.mailed.includes('customer')?', נשלח במייל ללקוח':'')+(r.mailed&&r.mailed.includes('office')?' ולמשרד':'')+'. ';ls.set(K.draft,null)}
+else{const h=ls.get(K.hist,[]);const rec={...o,photos:photos.length,at:Date.now()};delete rec.sigC;delete rec.sigT;const i=h.findIndex(r=>r.no&&r.no===o.no);if(i>=0)h[i]=rec;else h.unshift(rec);ls.set(K.hist,h.slice(0,300));
+if(/^\d+$/.test(o.no)&&+o.no>=+(settings.next||1)){settings.next=String(+o.no+1);ls.set(K.set,settings)}}
+const sum=`כרטיס שרות מס' ${o.no}\nלקוח: ${o.customer}${o.site?' · '+o.site:''}\nמתקן: ${o.uno}${o.utype?' ('+o.utype+')':''}\nתאריך: ${fmtD(o.date)} · טכנאים: ${o.techs}\nשעות: ${hrsTxt()||'—'}\nעבודה: ${o.desc}${o.quote?'\n*נדרשת הצעת מחיר / המשך עבודה*':''}`;
+$('#wa').href='https://wa.me/?text='+encodeURIComponent(sum);
+$('#dT').textContent=API?'הכרטיס נשלח':'הכרטיס מוכן';
+$('#dMsg').textContent=srvMsg+fpWarn+`${fp&&!fpWarn?'כולל דוח פילדפיס. ':''}${photos.length?'כולל '+photos.length+' תמונות. ':''}`+(API?'אפשר גם לשתף את ה-PDF ללקוח בווצאפ.':'שמרו או שתפו את ה-PDF ללקוח ולמשרד.');$('#dErr').hidden=true;
+$('#ov').classList.add('on');$('#share').focus()}
+catch(err){e.textContent=(API?'השליחה לא הושלמה: ':'יצירת ה-PDF נכשלה: ')+err.message+(API?'. הכרטיס שמור, אפשר ללחוץ שוב כשיש קליטה.':'');e.hidden=false;e.scrollIntoView({block:'center'})}
+finally{b.disabled=false;b.textContent=API?'סיום ושליחה':'סיום ויצירת PDF'}};
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+let dl=null;try{window.claude?.use?.('downloads')?.then(d=>{dl=d}).catch(()=>{})}catch(_){}
+$('#share').onclick=async()=>{if(!cur)return;const de=$('#dErr');de.hidden=true;
+try{if(!dl&&window.claude&&window.claude.use){try{dl=await window.claude.use('downloads')}catch(_){}}if(dl){await dl.save({filename:cur.name,data:cur.pdf});return}
+const file=new File([cur.pdf],cur.name,{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:cur.name});return}
+const a=document.createElement('a');a.href=URL.createObjectURL(cur.pdf);a.download=cur.name;document.body.append(a);a.click();a.remove()}
+catch(err){if(err&&(err.name==='AbortError'||err.code==='declined'))return;de.textContent='לא הצלחתי לשמור כאן את הקובץ. בגרסה שתותקן על הדומיין שלכם השליחה תפתח את תפריט השיתוף של הטלפון (ווצאפ, מייל).';de.hidden=false}};
+$('#close').onclick=()=>$('#ov').classList.remove('on');
+$('#newCard').onclick=()=>{$('#ov').classList.remove('on');ls.set(K.draft,null);blank();scrollTo(0,0)};
+$('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){delete b.dataset.c;b.textContent='ניקוי';ls.set(K.draft,null);blank();scrollTo(0,0)}else{b.dataset.c=1;b.textContent='בטוח?';setTimeout(()=>{delete b.dataset.c;b.textContent='ניקוי'},3000)}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ov').classList.remove('on');$('#tp').classList.remove('on')}});
+
+/* views */
+function view(v){['New','Hist','Set','Login'].forEach(n=>{$('#v'+n).hidden=n!==v;$('#t'+n)?.setAttribute('aria-pressed',n===v)});$('#bar').hidden=v!=='New';document.querySelector('nav').hidden=v==='Login';if(v==='Hist')list();if(v==='Set'){$('#sLocal').hidden=!!API;$('#sSrv').hidden=!API;if(me)$('#sWho').textContent=me.name+(me.manager?' (מנהל)':'');$('#sNo').value=settings.next||'';$('#sTech').value=settings.tech||'';$('#sMsg').textContent=''}scrollTo(0,0)}
+$('#tNew').onclick=()=>view('New');$('#tHist').onclick=()=>view('Hist');$('#tSet').onclick=()=>view('Set');
+$('#sSave').onclick=()=>{settings={next:$('#sNo').value.trim(),tech:$('#sTech').value.trim()};ls.set(K.set,settings);$('#sMsg').textContent='נשמר.';if(!$('#f').customer.value){$('#no').value=nextNo();$('#noTop').textContent=nextNo()}if(!$('#techs').value)$('#techs').value=settings.tech};
+let lt;function list(){if(API){clearTimeout(lt);lt=setTimeout(srvList,300);return}const q=$('#q').value.trim().toLowerCase();const h=ls.get(K.hist,[]).filter(r=>!q||[r.uno,r.customer,r.no,r.site].join(' ').toLowerCase().includes(q));
+$('#list').innerHTML=h.length?h.map((r,i)=>`<div class="item"><b>מתקן ${esc(r.uno)} · ${esc(r.customer)}</b><span class="m">כרטיס ${esc(r.no||'—')} · ${esc(fmtD(r.date))} · ${esc(r.techs)}</span><span>${esc((r.desc||'').slice(0,140))}</span>${r.quote?'<span class="m" style="color:light-dark(#9a3b05,#ffb27a);font-weight:700">נדרשת הצעת מחיר / המשך עבודה</span>':''}<button type="button" class="btn" data-i="${i}">פתיחה כטיוטה</button></div>`).join(''):'<p class="small">אין עדיין כרטיסים במכשיר הזה.</p>';
+$('#list').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=h[+b.dataset.i];fill({...r,sigC:'',sigT:'',clientId:uid()});photos=[];drawPhotos();$('#noTop').textContent=r.no||'—';view('New')})}
+async function srvList(){const L=$('#list');L.innerHTML='<p class="small">טוען…</p>';try{const h=await api('history',{q:$('#q').value.trim()});
+L.innerHTML=h.length?h.map(r=>`<div class="item"><b>מתקן ${esc(r.uno)} · ${esc(r.customer)}</b><span class="m">כרטיס ${esc(r.no)} · ${esc(fmtD(r.date))} · ${esc(r.techs)} · ${esc(r.status)}</span><span>${esc(r.desc)}</span>${r.quote?'<span class="m" style="color:light-dark(#9a3b05,#ffb27a);font-weight:700">נדרשת הצעת מחיר / המשך עבודה</span>':''}${r.pdf&&/^https:\/\//.test(r.pdf)?`<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:6px" href="${esc(r.pdf)}" target="_blank" rel="noopener">פתיחת ה-PDF</a>`:''}</div>`).join(''):'<p class="small">לא נמצאו כרטיסים.</p>'}catch(err){L.innerHTML='';const p=document.createElement('p');p.className='err';p.textContent='לא הצלחתי לטעון: '+err.message;L.append(p)}}
+$('#q').addEventListener('input',list);
+
+/* server mode */
+$('#lGo').onclick=async()=>{const c=$('#lCode').value.trim(),e=$('#lErr');e.hidden=true;me={code:c};try{const u=await api('login');me={code:c,...u};ls.set(K.user,me);startSrv()}catch(err){me=null;e.textContent=err.message;e.hidden=false}};
+$('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
+$('#sOut').onclick=()=>{me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
+function startSrv(){view('New');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
+api('parts').then(ps=>{const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
+new MutationObserver(()=>{if($('#plist'))document.querySelectorAll('#parts .part input:first-child:not([list])').forEach(i=>i.setAttribute('list','plist'))}).observe($('#parts'),{childList:true});
+f.uno.addEventListener('change',async()=>{if(!API||!me)return;const box=$('#uInfo');const v=f.uno.value.trim();if(!v){box.hidden=true;return}
+try{const u=await api('unit',{uno:v});if(!u)return;if(u.found){[['customer','customer'],['site','site'],['utype','utype'],['gas','gas']].forEach(([k,n])=>{if(!f[n].value&&u[k])f[n].value=u[k]});save()}
+box.replaceChildren();const t=document.createElement('b');t.textContent=u.found?'שירותים אחרונים למתקן':'מתקן חדש, עדיין אין לו היסטוריה';box.append(t);
+(u.last||[]).forEach(r=>{const d=document.createElement('span');d.className='small';d.textContent=`${fmtD(r.date)} · ${r.techs} · ${r.desc}`;box.append(d)});box.hidden=false}catch(_){}});
+/* start */
+const dr=ls.get(K.draft,null);if(dr){fill({clientId:uid(),...dr});$('#noTop').textContent=dr.no||(API?'יינתן בסיום':'—')}else blank();
+if(API){if(me&&me.code)startSrv();else view('Login')}
+}
+</script>
+</body>
+</html>
