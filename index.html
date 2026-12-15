@@ -111,7 +111,6 @@ button{cursor:pointer}
 <label>סוג הגז שבו מופעל המתקן<input name="gas" list="gases" placeholder="R404A"></label>
 <label>טכנאים<input name="techs" id="techs"></label>
 </div>
-<label>מייל הלקוח (לשליחת העותק)<input name="email" type="email" inputmode="email" dir="ltr"></label>
 <input type="hidden" name="clientId">
 <div id="uInfo" class="amp" hidden></div>
 </section>
@@ -220,8 +219,9 @@ button{cursor:pointer}
 <p class="small" id="dMsg"></p>
 <img id="prev" alt="תצוגה מקדימה של כרטיס השירות">
 <div class="acts">
-<button type="button" class="btn main" id="share">שמירה / שליחה של ה-PDF</button>
-<a class="btn blue" id="wa" href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none">הודעת סיכום בווצאפ</a>
+<label>שליחה בווצאפ למספר<input id="waNum" type="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" autocomplete="off"></label>
+<button type="button" class="btn blue" id="wa">שליחת ה-PDF בווצאפ</button>
+<button type="button" class="btn" id="share">שיתוף / שמירה של קובץ ה-PDF</button>
 <button type="button" class="btn" id="newCard">כרטיס חדש</button>
 <button type="button" class="btn" id="close">חזרה לעריכה</button>
 </div>
@@ -398,14 +398,14 @@ const card=await drawCard(o),pp=await drawPhotoPages(o,photos);let pdf=await mak
 cur={o,pdf,name:`כרטיס שרות ${o.no||''} - ${o.customer} - מתקן ${o.uno}.pdf`.replace(/[\\/:*?"<>|]/g,' ')};
 $('#prev').src=card.toDataURL('image/jpeg',.7);
 if(API){b.textContent='שולח למשרד…';const slim={...o};delete slim.sigC;delete slim.sigT;const r=await api('upload',{card:slim,pdf:await b64(pdf)});
-srvMsg='נשמר בתיק המתקן'+(r.mailed&&r.mailed.includes('customer')?', נשלח במייל ללקוח':'')+(r.mailed&&r.mailed.includes('office')?' ולמשרד':'')+'. ';ls.set(K.draft,null)}
+cur.url=r.url;srvMsg='נשמר בתיק המתקן'+(r.mailed&&r.mailed.includes('office')?' ונשלח במייל למשרד':'')+'. ';ls.set(K.draft,null)}
 else{const h=ls.get(K.hist,[]);const rec={...o,photos:photos.length,at:Date.now()};delete rec.sigC;delete rec.sigT;const i=h.findIndex(r=>r.no&&r.no===o.no);if(i>=0)h[i]=rec;else h.unshift(rec);ls.set(K.hist,h.slice(0,300));
 if(/^\d+$/.test(o.no)&&+o.no>=+(settings.next||1)){settings.next=String(+o.no+1);ls.set(K.set,settings)}}
 const sum=`כרטיס שרות מס' ${o.no}\nלקוח: ${o.customer}${o.site?' · '+o.site:''}\nמתקן: ${o.uno}${o.utype?' ('+o.utype+')':''}\nתאריך: ${fmtD(o.date)} · טכנאים: ${o.techs}\nשעות: ${hrsTxt()||'—'}\nעבודה: ${o.desc}${o.quote?'\n*נדרשת הצעת מחיר / המשך עבודה*':''}`;
-$('#wa').href='https://wa.me/?text='+encodeURIComponent(sum);
+cur.sum=sum;$('#waNum').value='';
 $('#dT').textContent=API?'הכרטיס נשלח':'הכרטיס מוכן';
-$('#dMsg').textContent=srvMsg+fpWarn+`${fp&&!fpWarn?'כולל דוח פילדפיס. ':''}${photos.length?'כולל '+photos.length+' תמונות. ':''}`+(API?'אפשר גם לשתף את ה-PDF ללקוח בווצאפ.':'שמרו או שתפו את ה-PDF ללקוח ולמשרד.');$('#dErr').hidden=true;
-$('#ov').classList.add('on');$('#share').focus()}
+$('#dMsg').textContent=srvMsg+fpWarn+`${fp&&!fpWarn?'כולל דוח פילדפיס. ':''}${photos.length?'כולל '+photos.length+' תמונות. ':''}`+(API?'לשליחת עותק בווצאפ הקלידו מספר.':'שמרו או שתפו את ה-PDF ללקוח ולמשרד.');$('#dErr').hidden=true;
+$('#ov').classList.add('on');$('#waNum').focus()}
 catch(err){e.textContent=(API?'השליחה לא הושלמה: ':'יצירת ה-PDF נכשלה: ')+err.message+(API?'. הכרטיס שמור, אפשר ללחוץ שוב כשיש קליטה.':'');e.hidden=false;e.scrollIntoView({block:'center'})}
 finally{b.disabled=false;b.textContent=API?'סיום ושליחה':'סיום ויצירת PDF'}};
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
@@ -416,6 +416,15 @@ const file=new File([cur.pdf],cur.name,{type:'application/pdf'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:cur.name});return}
 const a=document.createElement('a');a.href=URL.createObjectURL(cur.pdf);a.download=cur.name;document.body.append(a);a.click();a.remove()}
 catch(err){if(err&&(err.name==='AbortError'||err.code==='declined'))return;de.textContent='לא הצלחתי לשמור כאן את הקובץ. בגרסה שתותקן על הדומיין שלכם השליחה תפתח את תפריט השיתוף של הטלפון (ווצאפ, מייל).';de.hidden=false}};
+const waPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='972'+d.slice(1);return /^\d{9,15}$/.test(d)?d:''};
+$('#wa').onclick=async()=>{if(!cur)return;const de=$('#dErr');de.hidden=true;const ph=waPhone($('#waNum').value);
+if(!ph){de.textContent='הקלידו מספר טלפון תקין, למשל 050-1234567';de.hidden=false;$('#waNum').focus();return}
+const w=window.open('about:blank','_blank');const b=$('#wa');b.disabled=true;
+try{let link='';if(API){b.textContent='מכין קישור…';link=(await api('shareLink',{no:cur.o.no})).url||''}
+const url='https://wa.me/'+ph+'?text='+encodeURIComponent(cur.sum+(link?'\n\nהכרטיס המלא (PDF):\n'+link:''));
+if(w&&!w.closed)w.location.href=url;else location.href=url}
+catch(err){if(w)w.close();de.textContent='לא הצלחתי להכין את הקישור: '+err.message;de.hidden=false}
+finally{b.disabled=false;b.textContent='שליחת ה-PDF בווצאפ'}};
 $('#close').onclick=()=>$('#ov').classList.remove('on');
 $('#newCard').onclick=()=>{$('#ov').classList.remove('on');ls.set(K.draft,null);blank();scrollTo(0,0)};
 $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){delete b.dataset.c;b.textContent='ניקוי';ls.set(K.draft,null);blank();scrollTo(0,0)}else{b.dataset.c=1;b.textContent='בטוח?';setTimeout(()=>{delete b.dataset.c;b.textContent='ניקוי'},3000)}};
