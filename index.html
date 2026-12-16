@@ -105,7 +105,7 @@ button{cursor:pointer}
 <header><div class="in">
 <div class="top"><h1>כרטיס שירות</h1>
 <nav aria-label="תפריט"><button type="button" id="tTasks" aria-pressed="false" hidden>משימות</button><button type="button" id="tNew" aria-pressed="true">כרטיס</button><button type="button" id="tHist" aria-pressed="false">היסטוריה</button><button type="button" id="tSet" aria-pressed="false">הגדרות</button></nav></div>
-<p id="sub">פוגל שרות קירור · כרטיס מס' <span id="noTop">—</span></p>
+<p id="sub">פוגל שרות קירור · כרטיס מס' <span id="noTop">—</span><span id="whoBox" hidden> · <b id="whoName"></b> · <button type="button" id="whoOut" style="background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0;cursor:pointer">יציאה</button></span></p>
 </div></header>
 
 <main id="vNew">
@@ -127,8 +127,8 @@ button{cursor:pointer}
 <label>סוג הגז שבו מופעל המתקן<input name="gas" list="gases" placeholder="R404A"></label>
 <label>טכנאים<input name="techs" id="techs"></label>
 </div>
-<input type="hidden" name="clientId"><input type="hidden" name="taskId">
-<p class="small" id="taskNote" hidden></p>
+<input type="hidden" name="clientId"><input type="hidden" name="taskId"><input type="hidden" name="taskTitle">
+<div id="taskBox" class="amp" hidden style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span class="small" id="taskNote" style="margin:0"></span><button type="button" class="btn" id="taskUnlink" style="min-height:36px;font-size:14px;white-space:nowrap">ניתוק מהמשימה</button></div>
 <div id="uInfo" class="amp" hidden></div>
 </section>
 
@@ -206,7 +206,8 @@ button{cursor:pointer}
 <button type="button" class="btn blue" id="tkNew">+ משימה חדשה</button>
 <label>הצגה<select id="tkMode"><option value="open">פתוחות</option><option value="done">בוצעו / בוטלו</option><option value="all">הכול</option></select></label>
 </div>
-<label>חיפוש לפי לקוח, מתקן, כתובת או טכנאי<input id="tkQ" type="search"></label>
+<button type="button" class="btn" id="tkFree">+ כרטיס שירות ללא משימה</button>
+<label id="tkQL">חיפוש לפי לקוח, מתקן, כתובת או טכנאי<input id="tkQ" type="search"></label>
 <div class="list" id="tkList"></div>
 </main>
 
@@ -336,9 +337,9 @@ function loadLib(){return window.PDFLib?Promise.resolve(window.PDFLib):new Promi
 async function mergeFp(blob){const L=await loadLib();const out=await L.PDFDocument.load(await blob.arrayBuffer());const src=await L.PDFDocument.load(fp.buf.slice(0),{ignoreEncryption:true});const pg=await out.copyPages(src,src.getPageIndices());pg.forEach(x=>out.addPage(x));return new Blob([await out.save()],{type:'application/pdf'})}
 /* form state */
 function data(){const o={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')o[el.name]=el.checked;else if(el.type==='radio'){if(el.checked)o[el.name]=el.value}else o[el.name]=el.value.trim()}o.parts=getParts();o.sigC=padC.url();o.sigT=padT.url();return o}
-function fill(o){f.reset();f.taskId.value='';$('#parts').innerHTML='';for(const el of f.elements){if(!el.name||!(el.name in o))continue;if(el.type==='checkbox')el.checked=!!o[el.name];else if(el.type==='radio')el.checked=o[el.name]===el.value;else el.value=o[el.name]}(o.parts||[]).forEach(p=>addPart(p.n,p.q,p.p));ptot();padC.clear();padT.clear();padC.load(o.sigC);padT.load(o.sigT);hours()}
+function fill(o){f.reset();f.taskId.value='';f.taskTitle.value='';$('#parts').innerHTML='';for(const el of f.elements){if(!el.name||!(el.name in o))continue;if(el.type==='checkbox')el.checked=!!o[el.name];else if(el.type==='radio')el.checked=o[el.name]===el.value;else el.value=o[el.name]}(o.parts||[]).forEach(p=>addPart(p.n,p.q,p.p));ptot();padC.clear();padT.clear();padC.load(o.sigC);padT.load(o.sigT);hours()}
 function nextNo(){return API?'':(settings.next||'1')}
-function blank(){$('#taskNote').hidden=true;fill({no:nextNo(),date:today(),techs:API&&me?me.name:(settings.tech||''),clientId:uid()});$('#uInfo').hidden=true;photos=[];fp=null;$('#fpBox').hidden=true;drawPhotos();$('#noTop').textContent=nextNo()||'יינתן בסיום';$('#err').hidden=true}
+function blank(){$('#taskBox').hidden=true;fill({no:nextNo(),date:today(),techs:API&&me?me.name:(settings.tech||''),clientId:uid()});$('#uInfo').hidden=true;photos=[];fp=null;$('#fpBox').hidden=true;drawPhotos();$('#noTop').textContent=nextNo()||'יינתן בסיום';$('#err').hidden=true}
 let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>ls.set(K.draft,data()),300)}
 f.addEventListener('input',e=>{if(e.target.classList.contains('tm')){const d=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d}if(e.target.closest('#parts'))ptot();save();hours()});
 f.addEventListener('focusout',e=>{const t=e.target;if(!t.classList.contains('tm')||!t.value)return;let d=t.value.replace(/\D/g,'');if(d.length<=2)d=d.padStart(2,'0')+'00';else if(d.length===3)d='0'+d;let h=Math.min(23,+d.slice(0,2)),m=Math.min(59,+d.slice(2,4));t.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');hours();save()});
@@ -495,8 +496,12 @@ $('#q').addEventListener('input',list);
 /* server mode */
 $('#lGo').onclick=async()=>{const c=$('#lCode').value.trim(),e=$('#lErr');e.hidden=true;me={code:c};try{const u=await api('login');me={code:c,...u};ls.set(K.user,me);startSrv()}catch(err){me=null;e.textContent=err.message;e.hidden=false}};
 $('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
-$('#sOut').onclick=()=>{me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
-function startSrv(){$('#tTasks').hidden=false;$('#tkMgr').hidden=!me.manager;view(ls.get(K.draft,null)?'New':'Tasks');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
+$('#sOut').onclick=()=>{$('#whoBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
+function taskShow(){const on=!!f.taskId.value;$('#taskBox').hidden=!on;if(on)$('#taskNote').textContent='מקושר למשימה: '+(f.taskTitle.value||'');}
+$('#taskUnlink').onclick=()=>{if(!confirm('לנתק את הכרטיס מהמשימה? המשימה לא תיסגר אוטומטית כשהכרטיס יישלח.'))return;f.taskId.value='';f.taskTitle.value='';taskShow();save()};
+$('#tkFree').onclick=()=>{const d=data();if((d.desc||d.customer)&&!confirm('יש כרטיס פתוח שלא נשלח. לפתוח כרטיס חדש? הכרטיס הפתוח יימחק.'))return;blank();save();view('New')};
+$('#whoOut').onclick=()=>$('#sOut').onclick();
+function startSrv(){$('#tTasks').hidden=false;$('#tSet').hidden=true;$('#whoBox').hidden=false;$('#whoName').textContent=me.name;taskShow();$('#tkMgr').hidden=!me.manager;view(ls.get(K.draft,null)?'New':'Tasks');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
 api('parts').then(ps=>{const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
 new MutationObserver(()=>{if($('#plist'))document.querySelectorAll('#parts .part input:first-child:not([list])').forEach(i=>i.setAttribute('list','plist'))}).observe($('#parts'),{childList:true});
 f.uno.addEventListener('change',async()=>{if(!API||!me)return;const box=$('#uInfo');const v=f.uno.value.trim();if(!v){box.hidden=true;return}
@@ -525,8 +530,8 @@ L.innerHTML=html;L.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{
 if(!me.manager){const n=tasks.filter(t=>t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}}
 let tkTimer=null;$('#tkQ').addEventListener('input',()=>{clearTimeout(tkTimer);tkTimer=setTimeout(tkLoad,350)});$('#tkMode').onchange=tkLoad;
 async function tkCard(t){const d=data();const busy=(d.desc||d.customer)&&d.taskId!==t.id;if(busy&&!confirm('יש כרטיס פתוח שלא נשלח. לפתוח כרטיס חדש למשימה הזו? הכרטיס הפתוח יימחק.'))return;
-if(d.taskId!==t.id){blank();fill({...data(),customer:t.customer,site:t.site,uno:t.uno,techs:t.techs||me.name,taskId:t.id,clientId:uid(),no:'',date:today()});}
-const n=$('#taskNote');n.textContent='כרטיס למשימה: '+t.desc;n.hidden=false;save();view('New');if(t.uno)f.uno.dispatchEvent(new Event('change'));
+if(d.taskId!==t.id){blank();fill({...data(),customer:t.customer,site:t.site,uno:t.uno,techs:t.techs||me.name,taskId:t.id,taskTitle:t.desc,desc:t.desc?'קריאה: '+t.desc+'\n':'',clientId:uid(),no:'',date:today()});}
+taskShow();save();view('New');if(t.uno)f.uno.dispatchEvent(new Event('change'));
 if(t.status!=='בביצוע'){api('taskStatus',{id:t.id,status:'בביצוע'}).catch(()=>{})}}
 const tf=$('#tf');
 async function tkPeople(sel){if(!people){try{people=await api('people')}catch(_){people=[]}}const on=String(sel||'').split(/[,،;+\/]/).map(x=>x.trim()).filter(Boolean);
