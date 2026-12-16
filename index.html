@@ -206,6 +206,7 @@ button{cursor:pointer}
 <button type="button" class="btn blue" id="tkNew">+ משימה חדשה</button>
 <label>הצגה<select id="tkMode"><option value="open">פתוחות</option><option value="done">בוצעו / בוטלו</option><option value="all">הכול</option></select></label>
 </div>
+<div id="pushBox" class="amp" hidden style="display:grid;gap:8px"><span class="small" id="pushTxt" style="margin:0"></span><button type="button" class="btn blue" id="pushOn">🔔 הפעלת התראות על משימות</button></div>
 <button type="button" class="btn" id="tkFree">+ כרטיס שירות ללא משימה</button>
 <label id="tkQL">חיפוש לפי לקוח, מתקן, כתובת או טכנאי<input id="tkQ" type="search"></label>
 <div class="list" id="tkList"></div>
@@ -498,12 +499,12 @@ $('#q').addEventListener('input',list);
 /* server mode */
 $('#lGo').onclick=async()=>{const c=$('#lCode').value.trim(),e=$('#lErr');e.hidden=true;me={code:c};try{const u=await api('login');me={code:c,...u};ls.set(K.user,me);startSrv()}catch(err){me=null;e.textContent=err.message;e.hidden=false}};
 $('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
-$('#sOut').onclick=()=>{$('#whoBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
+$('#sOut').onclick=()=>{const c=me&&me.code;if(c&&API)swReady.then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>{if(sb)fetch(API,{method:'POST',body:JSON.stringify({action:'pushUnsub',endpoint:sb.endpoint,code:c})})}).catch(()=>{});$('#whoBox').hidden=true;$('#pushBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
 function taskShow(){const on=!!f.taskId.value;$('#taskBox').hidden=!on;if(on)$('#taskNote').textContent='מקושר למשימה: '+(f.taskTitle.value||'');}
 $('#taskUnlink').onclick=()=>{if(!confirm('לנתק את הכרטיס מהמשימה? המשימה לא תיסגר אוטומטית כשהכרטיס יישלח.'))return;f.taskId.value='';f.taskTitle.value='';taskShow();save()};
 $('#tkFree').onclick=()=>{const d=data();if((d.desc||d.customer)&&!confirm('יש כרטיס פתוח שלא נשלח. לפתוח כרטיס חדש? הכרטיס הפתוח יימחק.'))return;blank();save();view('New')};
 $('#whoOut').onclick=()=>$('#sOut').onclick();
-function startSrv(){$('#tTasks').hidden=false;$('#tSet').hidden=true;$('#whoBox').hidden=false;$('#whoName').textContent=me.name;taskShow();$('#tkMgr').hidden=!me.manager;view(ls.get(K.draft,null)?'New':'Tasks');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
+function startSrv(){pushState();$('#tTasks').hidden=false;$('#tSet').hidden=true;$('#whoBox').hidden=false;$('#whoName').textContent=me.name;taskShow();$('#tkMgr').hidden=!me.manager;view(ls.get(K.draft,null)?'New':'Tasks');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
 api('parts').then(ps=>{const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
 new MutationObserver(()=>{if($('#plist'))document.querySelectorAll('#parts .part input:first-child:not([list])').forEach(i=>i.setAttribute('list','plist'))}).observe($('#parts'),{childList:true});
 f.uno.addEventListener('change',async()=>{if(!API||!me)return;const box=$('#uInfo');const v=f.uno.value.trim();if(!v){box.hidden=true;return}
@@ -560,9 +561,21 @@ catch(err){e.textContent='לא נשמר: '+err.message;e.hidden=false}finally{bs
 $('#tkSave').onclick=()=>tkSave(false);$('#tkSaveWa').onclick=()=>tkSave(true);
 /* start */
 const dr=ls.get(K.draft,null);if(dr){fill({clientId:uid(),...dr});$('#noTop').textContent=dr.no||(API?'יינתן בסיום':'—')}else blank();
+/* התראות */
+const swReady=('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))?navigator.serviceWorker.register('sw.js'+(API?'?api='+encodeURIComponent(API):'')).catch(()=>null):Promise.resolve(null);
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const b64ToU8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushState(){const box=$('#pushBox'),t=$('#pushTxt'),b=$('#pushOn');if(!API||!me||!me.code){box.hidden=true;return}
+const reg=await swReady;
+if(!reg||!('PushManager' in window)||!('Notification' in window)){box.hidden=false;b.hidden=true;t.textContent=isIOS&&!standalone?'כדי לקבל התראות באייפון: פתחו את הקישור בספארי, לחצו שיתוף ואז "הוסף למסך הבית", ופתחו את האפליקציה מהאייקון.':'הדפדפן הזה לא תומך בהתראות. באנדרואיד מומלץ כרום.';return}
+if(Notification.permission==='denied'){box.hidden=false;b.hidden=true;t.textContent='ההתראות חסומות בטלפון הזה. צריך לאפשר התראות לאפליקציה בהגדרות.';return}
+const sub=await reg.pushManager.getSubscription();
+if(sub&&Notification.permission==='granted'){box.hidden=true;api('pushSub',{endpoint:sub.endpoint,device:navigator.userAgent}).catch(()=>{});return}
+box.hidden=false;b.hidden=false;t.textContent='כדי לדעת מיד כשמגיעה משימה, גם כשהאפליקציה סגורה:'}
+$('#pushOn').onclick=async()=>{const b=$('#pushOn');b.disabled=true;try{const p=await Notification.requestPermission();if(p!=='granted')throw new Error('לא ניתן אישור להתראות');const reg=await swReady;const key=await api('pushKey');let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(key)});await api('pushSub',{endpoint:sub.endpoint,device:navigator.userAgent});$('#pushBox').hidden=true;await api('pushTest')}catch(err){alert('לא הצלחתי להפעיל התראות: '+err.message)}finally{b.disabled=false;pushState()}};
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='refresh'&&me&&me.code){if(!$('#vTasks').hidden)tkLoad(true);else api('tasks',{mode:'open'}).then(r=>{if(!me.manager){const n=r.filter(t=>t.cancelled||t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}}).catch(()=>{})}});
 if(API){if(me&&me.code)startSrv();else view('Login')}
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
