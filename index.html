@@ -104,7 +104,7 @@ main#vTasks.wide{max-width:1500px}
 .tabs button{font:inherit;font-size:16px;font-weight:800;padding:10px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--mut,#566173);cursor:pointer}
 .tabs button[aria-selected=true]{color:light-dark(var(--blue),#8fb8ee);border-bottom-color:light-dark(var(--blue),#8fb8ee)}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fbar select,.fbar input{min-height:40px;font-size:14px;width:auto}.fbar input{flex:1 1 220px}
-.dg{border-radius:10px;padding:4px 6px;display:grid;gap:6px}.dg.wk{background:light-dark(#f7f2e8,#2a2416)}.dg.wk .day{color:light-dark(#7a4b00,#f0c98a)}.hol{font-weight:700;color:light-dark(#9a3b05,#f0b27a)}.dg.hot{background:light-dark(#dcecff,#1b2c45);outline:2px dashed var(--blue)}
+.dg{border-radius:10px;padding:4px 6px;display:grid;gap:6px}.dg.wk{background:light-dark(#f7f2e8,#2a2416)}.dg.wk .day{color:light-dark(#7a4b00,#f0c98a)}.hol{font-weight:700;color:light-dark(#9a3b05,#f0b27a)}.vac{font-weight:600;color:light-dark(#0b6b3a,#8fe0b0)}.onvac{color:#b3261e;font-weight:600}.dg.hot{background:light-dark(#dcecff,#1b2c45);outline:2px dashed var(--blue)}
 .dg .emp{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--mut,#566173)}
 .tw{overflow-x:auto}.bt{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:14px}
 .bt th{text-align:right;font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line);background:light-dark(#f3f5f8,#1c232d)}
@@ -221,7 +221,7 @@ main#vTasks.wide{max-width:1500px}
 <div id="tkMgr" hidden style="display:grid;gap:10px">
 <div class="tabs" role="tablist"><button type="button" role="tab" id="tbA" aria-selected="true">משימות פעילות</button><button type="button" role="tab" id="tbH" aria-selected="false">היסטוריה</button></div>
 <select id="tkMode" hidden><option value="open">פתוחות</option><option value="done">בוצעו / בוטלו</option></select>
-<div class="fbar"><button type="button" class="btn blue" id="tkNew">+ משימה חדשה</button>
+<div class="fbar"><button type="button" class="btn blue" id="tkNew">+ משימה חדשה</button><button type="button" class="btn" id="tkVac">🏖 חופשות</button>
 <select id="fSt" aria-label="סטטוס"><option value="">כל הסטטוסים</option><option>פתוחה</option><option>נשלחה לטכנאי</option><option>התקבלה</option><option>בביצוע</option><option>בוצעה</option><option>בוטלה</option></select>
 <select id="fTech" aria-label="טכנאי"><option value="">כל הטכנאים</option></select>
 <select id="fReg" aria-label="אזור"><option value="">כל האזורים</option><option>400</option><option>500</option><option>700</option></select>
@@ -257,6 +257,19 @@ main#vTasks.wide{max-width:1500px}
 <button type="button" class="btn main" id="tkSave">שמירה</button>
 <button type="button" class="btn blue" id="tkSaveWa">שמירה ושליחה לטכנאי</button>
 <button type="button" class="btn" id="tkClose">ביטול</button>
+</div>
+</div></div>
+
+<div class="ov" id="vacOv" role="dialog" aria-modal="true" aria-labelledby="vacT"><div class="dlg">
+<h2 id="vacT">חופשות טכנאים</h2>
+<div style="display:grid;gap:10px">
+<label>טכנאי<select id="vTech"></select></label>
+<div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>מתאריך<input id="vFrom" type="date"></label><label>עד תאריך<input id="vTo" type="date"></label></div>
+<label>הערה (לא חובה)<input id="vNote" placeholder="למשל חצי יום, מילואים"></label>
+<p class="err" id="vErr" hidden></p>
+<div class="acts"><button type="button" class="btn main" id="vAdd">הוספת חופשה</button><button type="button" class="btn" id="vClose">סגירה</button></div>
+<p class="day" style="margin:6px 0 0">חופשות קרובות</p>
+<div id="vList" class="list"></div>
 </div>
 </div></div>
 
@@ -544,7 +557,9 @@ const w=['ראשון','שני','שלישי','רביעי','חמישי','שישי'
 const stCls=s=>s==='בביצוע'?'s1':s==='בוצעה'?'s2':s==='בוטלה'?'s3':s==='נשלחה לטכנאי'?(me&&me.manager?'s5':'s4'):'';
 const stTxt=s=>me&&!me.manager&&s==='נשלחה לטכנאי'?'חדשה':me&&me.manager&&s==='נשלחה לטכנאי'?'נשלחה, טרם אושרה':me&&me.manager&&s==='פתוחה'?'פתוחה, לא נשלחה':s;
 const telHref=p=>'tel:'+String(p||'').replace(/[^\d+]/g,'');
-async function tkLoad(quiet){const L=$('#tkList');if(!quiet)L.innerHTML='<p class="small">טוען…</p>';try{tasks=await api('tasks',{mode:$('#tkMode').value,q:$('#tkQ').value.trim()});tkRender()}catch(err){L.innerHTML='';const p=document.createElement('p');p.className='err';p.textContent='לא הצלחתי לטעון: '+err.message;L.append(p)}}
+let vacs=[];const vacOn=(d)=>vacs.filter(v=>v.from<=d&&d<=v.to).map(v=>v.tech);
+async function vacLoad(){if(!me||!me.manager)return;try{vacs=await api('vacList')}catch(_){}}
+async function tkLoad(quiet){if(me&&me.manager&&$('#tkMode').value==='open')await vacLoad();const L=$('#tkList');if(!quiet)L.innerHTML='<p class="small">טוען…</p>';try{tasks=await api('tasks',{mode:$('#tkMode').value,q:$('#tkQ').value.trim()});tkRender()}catch(err){L.innerHTML='';const p=document.createElement('p');p.className='err';p.textContent='לא הצלחתי לטעון: '+err.message;L.append(p)}}
 function tkRender(){if(me.manager)return tkBoard();const L=$('#tkList');if(!me.manager){const n=tasks.filter(t=>t.cancelled||t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}if(!tasks.length){L.innerHTML=`<p class="small">${me.manager?'אין משימות להצגה.':'אין לך משימות פתוחות כרגע.'}</p>`;return}
 let html='',last='';tasks.forEach((t,i)=>{if(t.date!==last){html+=`<p class="day">${esc(dayName(t.date))}</p>`;last=t.date}
 const nav=t.address?`<a class="btn" href="https://waze.com/ul?q=${encodeURIComponent(t.address)}&navigate=yes" target="_blank" rel="noopener">ניווט</a>`:'';
@@ -575,10 +590,19 @@ function tkEdit(t,move,dup){tf.reset();$('#tkS').value='';$('#tkSR').innerHTML='
 if(dup)o={...t,id:'',desc:'',status:'פתוחה',office:'',date:today(),time:'',requested:today()};tkUnitChips(unitsOf(o),unitsOf(o));if(dup&&t.customer)tkFindSite(t);for(const el of tf.elements){if(el.name&&o[el.name]!=null)el.value=o[el.name]}
 $('#tkT').textContent=move?'העברה לטכנאי אחר':dup?'משימה חדשה (שכפול)':t?'עריכת משימה':'משימה חדשה';const e=$('#tkErr');e.hidden=!move;if(move)e.textContent='סמנו את הטכנאי החדש והורידו את הסימון מהקודם. הקודם יקבל הודעת ביטול, והחדש יקבל את המשימה.';tkPeople(o.techs).then(()=>{if(move)$('#tkTechs').scrollIntoView({block:'center'})});$('#tkOv').classList.add('on');if(!move)(t&&!dup?tf.date:$('#tkS')).focus()}
 async function tkSeen(t,b){b.disabled=true;try{await api('taskSeen',{id:t.id});tasks=tasks.filter(x=>x!==t);tkRender()}catch(err){b.disabled=false;alert('לא עודכן: '+err.message)}}
-$('#tkNew').onclick=()=>tkEdit(null);$('#tkClose').onclick=()=>$('#tkOv').classList.remove('on');
+$('#tkNew').onclick=()=>tkEdit(null);
+function vacRender(){const L=$('#vList');if(!vacs.length){L.innerHTML='<p class="small">אין חופשות רשומות.</p>';return}const T=today();
+L.innerHTML=vacs.filter(v=>v.to>=T).map(v=>`<div class="item" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span><b>${esc(v.tech)}</b> · ${esc(fmtD(v.from))}${v.to!==v.from?' עד '+esc(fmtD(v.to)):''}${v.note?' · '+esc(v.note):''}</span><button type="button" class="btn" data-vd="${esc(v.id)}">מחיקה</button></div>`).join('')||'<p class="small">אין חופשות קרובות.</p>';
+L.querySelectorAll('[data-vd]').forEach(b=>b.onclick=async()=>{if(!confirm('למחוק את החופשה?'))return;b.disabled=true;try{await api('vacDel',{id:b.dataset.vd});vacs=vacs.filter(v=>v.id!==b.dataset.vd);vacRender();tkBoard()}catch(err){b.disabled=false;alert('לא נמחק: '+err.message)}})}
+$('#tkVac').onclick=async()=>{if(!people){try{people=await api('people')}catch(_){people=[]}}$('#vTech').innerHTML=people.map(p=>`<option>${esc(p.name)}</option>`).join('');$('#vFrom').value=$('#vTo').value=today();$('#vNote').value='';$('#vErr').hidden=true;$('#vacOv').classList.add('on');vacRender();await vacLoad();vacRender()};
+$('#vFrom').onchange=()=>{if(!$('#vTo').value||$('#vTo').value<$('#vFrom').value)$('#vTo').value=$('#vFrom').value};
+$('#vClose').onclick=()=>$('#vacOv').classList.remove('on');
+$('#vAdd').onclick=async()=>{const v={tech:$('#vTech').value,from:$('#vFrom').value,to:$('#vTo').value||$('#vFrom').value,note:$('#vNote').value.trim()};const e=$('#vErr');
+if(!v.tech||!v.from||v.to<v.from){e.textContent=!v.tech?'בחרו טכנאי':'בדקו את התאריכים';e.hidden=false;return}e.hidden=true;const b=$('#vAdd');b.disabled=true;
+try{const r=await api('vacSave',{vac:v});vacs.push({...v,id:r.id});vacs.sort((a,b)=>a.from.localeCompare(b.from));vacRender();tkBoard()}catch(err){e.textContent='לא נשמר: '+err.message;e.hidden=false}b.disabled=false};$('#tkClose').onclick=()=>$('#tkOv').classList.remove('on');
 tf.uno.addEventListener('change',async()=>{const v=tf.uno.value.trim();if(!v)return;try{const u=await api('unit',{uno:v});if(!u)return;[['customer','customer'],['site','site'],['address','address'],['contact','contact'],['phone','phone']].forEach(([k,n])=>{if(!tf[n].value&&u[k])tf[n].value=u[k]})}catch(_){}});
 async function tkSet(t,b,st){b.disabled=true;try{await api('taskStatus',{id:t.id,status:st});t.status=st;tkRender()}catch(err){b.disabled=false;alert('לא עודכן: '+err.message)}}
-function tkSend(t,b){if(!t.techs){tkEdit(t);$('#tkErr').textContent='בחרו טכנאי לפני השליחה';$('#tkErr').hidden=false;return}tkSet(t,b,'נשלחה לטכנאי')}
+function tkSend(t,b){if(t.techs&&!vacWarn(t.techs,t.date))return;if(!t.techs){tkEdit(t);$('#tkErr').textContent='בחרו טכנאי לפני השליחה';$('#tkErr').hidden=false;return}tkSet(t,b,'נשלחה לטכנאי')}
 function tkAck(t,b){tkSet(t,b,'התקבלה')}
 setInterval(()=>{if(me&&me.code&&!$('#vTasks').hidden&&!document.hidden&&!$('#tkOv').classList.contains('on'))tkLoad(true)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&me.code&&API)(!$('#vTasks').hidden?tkLoad(true):api('tasks',{mode:'open'}).then(r=>{if(!me.manager){const n=r.filter(t=>t.cancelled||t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}}).catch(()=>{}))});
@@ -589,6 +613,8 @@ function tkTabSet(tab){tkTab=tab;$('#tbA').setAttribute('aria-selected',tab==='a
 $('#tbA').onclick=()=>tkTabSet('active');$('#tbH').onclick=()=>tkTabSet('hist');
 ['fSt','fTech','fReg','fSort'].forEach(id=>$('#'+id).onchange=()=>tkBoard());
 function hHd_(d){const p=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric',timeZone:'UTC'}).formatToParts(new Date(d+'T00:00Z'));return{m:p.find(x=>x.type==='month').value,d:+p.find(x=>x.type==='day').value}}function hAdd_(s,n){const t=new Date(s+'T00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}function holiday(s){const h=hHd_(s),m=h.m,d=h.d,wd=new Date(s+'T12:00Z').getUTCDay();const T={Tishri:{1:'ראש השנה',2:'ראש השנה',9:'ערב יום כיפור',10:'יום כיפור',14:'ערב סוכות',15:'סוכות',16:'חול המועד סוכות',17:'חול המועד סוכות',18:'חול המועד סוכות',19:'חול המועד סוכות',20:'חול המועד סוכות',21:'הושענא רבה',22:'שמחת תורה'},Elul:{29:'ערב ראש השנה'},Nisan:{14:'ערב פסח',15:'פסח',16:'חול המועד פסח',17:'חול המועד פסח',18:'חול המועד פסח',19:'חול המועד פסח',20:'חול המועד פסח',21:'שביעי של פסח'},Sivan:{5:'ערב שבועות',6:'שבועות'}};if(T[m]&&T[m][d])return T[m][d];for(let k=0;k<8;k++){const x=hHd_(hAdd_(s,-k));if(x.m==='Kislev'&&x.d===25)return 'חנוכה'}if((m==='Adar'||m==='Adar II')&&d===14)return 'פורים';if((m==='Adar'||m==='Adar II')&&d===15)return 'שושן פורים';if(m==='Shevat'&&d===15)return 'ט"ו בשבט';if(m==='Iyar'){let a=5;const w5=new Date(hAdd_(s,5-d)+'T12:00Z').getUTCDay();if(w5===5)a=4;else if(w5===6)a=3;else if(w5===1)a=6;if(d===a)return 'יום העצמאות';if(d===a-1)return 'יום הזיכרון';if(d===18)return 'ל"ג בעומר'}if(m==='Av'){const w9=new Date(hAdd_(s,9-d)+'T12:00Z').getUTCDay();const a=w9===6?10:9;if(d===a)return 'תשעה באב'}return ''}const HOL_OFF=['ראש השנה','יום כיפור','סוכות','שמחת תורה','פסח','שביעי של פסח','שבועות','יום העצמאות'];function holidaySafe(s){try{return holiday(s)}catch(e){return ''}}
+function techCell(t){const off=tkTab==='active'?vacOn(t.date):[];return String(t.techs||'').split(/[,،;+\/]/).map(x=>x.trim()).filter(Boolean).map(n=>off.includes(n)?`<span class="onvac" title="בחופשה ביום הזה">${esc(n)} (חופשה)</span>`:esc(n)).join(', ')}
+function vacWarn(techs,d){const off=vacOn(d);const hit=String(techs||'').split(/[,،;+\/]/).map(x=>x.trim()).filter(n=>n&&off.includes(n));return !hit.length||confirm(hit.join(', ')+' בחופשה ב-'+fmtD(d)+'. לשלוח בכל זאת?')}
 function tkBoard(){const L=$('#tkList'),T=today();const fs=$('#fSt').value,ft=$('#fTech').value,fr=$('#fReg').value,so=$('#fSort').value;
 const techs=[...new Set(tasks.flatMap(t=>String(t.techs||'').split(/[,،;+\/]/).map(x=>x.trim()).filter(Boolean)))].sort();const ftS=$('#fTech');const cur=ftS.value;ftS.innerHTML='<option value="">כל הטכנאים</option>'+techs.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
 let rows=tasks.filter(t=>(!fs||t.status===fs)&&(!ft||String(t.techs).split(/[,،;+\/]/).map(x=>x.trim()).includes(ft))&&(!fr||String(t.region)===fr));
@@ -598,12 +624,12 @@ else days=[...new Set(rows.map(t=>t.date))].sort().reverse();
 $('#tkHint').textContent=tkTab==='active'?rows.length+' משימות · כל הימים מהיום ושלושה שבועות קדימה · גוררים שורה מהסימן ⋮⋮ ליום אחר (תאריך הפתיחה לא משתנה) · לחיצה על שורה פותחת פרטים':rows.length+' משימות שהסתיימו או בוטלו · מהחדשה לישנה · "שכפול" פותח משימה חדשה עם אותם פרטים';
 const head='<thead><tr><th style="width:7%">שעה</th><th style="width:5%">אזור</th><th style="width:21%">לקוח · סניף</th><th style="width:13%">מתקנים</th><th style="width:21%">תיאור</th><th style="width:11%">טכנאים</th><th style="width:11%">סטטוס</th><th style="width:11%"></th></tr></thead>';
 let html='';days.forEach(d=>{const rs=rows.filter(t=>t.date===d).sort((a,b)=>key(a).localeCompare(key(b),'he'));const wd=new Date(d+'T12:00').getDay();const hol=holidaySafe(d),off=HOL_OFF.includes(hol),wk=wd===5||wd===6||off;
-html+=`<div class="dg${wk?' wk':''}" data-day="${esc(d)}"><p class="day">${esc(dayName(d))}${hol?` · <span class="hol">${esc(hol)}</span>`:''}${(wd===5||wd===6)&&!off?' · סוף שבוע':''}</p>`;
+html+=`<div class="dg${wk?' wk':''}" data-day="${esc(d)}"><p class="day">${esc(dayName(d))}${hol?` · <span class="hol">${esc(hol)}</span>`:''}${(wd===5||wd===6)&&!off?' · סוף שבוע':''}${tkTab==='active'&&vacOn(d).length?` · <span class="vac">🏖 בחופשה: ${esc([...new Set(vacOn(d))].join(', '))}</span>`:''}</p>`;
 if(!rs.length){html+=`<div class="emp">אין משימות${tkTab==='active'?' · אפשר לגרור לכאן משימה':''}</div></div>`;return}
 html+=`<div class="tw"><table class="bt">${head}<tbody>`;
 rs.forEach(t=>{const i=tasks.indexOf(t),us=unitsOf(t),dn=t.status==='בוצעה',cx=t.status==='בוטלה',drag=tkTab==='active'&&!dn&&!cx,op=tkOpenRow===t.id;
 const cardTxt=t.card?'כרטיס '+String(t.card).replace(/\s*\([^)]*\)/g,''):'';
-html+=`<tr class="r${dn?' dn':''}${cx?' cx':''}" data-id="${esc(t.id)}"${drag?' draggable="true"':''}><td>${drag?'<span class="grip" aria-hidden="true">⋮⋮</span>':''}${esc(t.time||'')}</td><td>${esc(t.region||'')}</td><td><b>${esc(t.customer)}</b>${t.site?' · '+esc(t.site):''}</td><td>${us.length>1?us.length+' מתקנים: ':''}${esc(us.join(', '))}</td><td>${esc(t.desc)}</td><td>${esc(t.techs||'')}</td><td><span class="st ${dn?'s7':stCls(t.status)}">${esc(stTxt(t.status))}</span>${cardTxt?`<div class="small" style="margin:2px 0 0">${esc(cardTxt)}${t.cardState&&t.cardState!=='ממתין לחיוב'?' · '+esc(t.cardState):''}</div>`:''}${t.notice?`<div class="small" style="margin:2px 0 0;color:#b3261e">ביטול טרם נראה: ${esc(t.notice)}</div>`:''}</td>
+html+=`<tr class="r${dn?' dn':''}${cx?' cx':''}" data-id="${esc(t.id)}"${drag?' draggable="true"':''}><td>${drag?'<span class="grip" aria-hidden="true">⋮⋮</span>':''}${esc(t.time||'')}</td><td>${esc(t.region||'')}</td><td><b>${esc(t.customer)}</b>${t.site?' · '+esc(t.site):''}</td><td>${us.length>1?us.length+' מתקנים: ':''}${esc(us.join(', '))}</td><td>${esc(t.desc)}</td><td>${techCell(t)}</td><td><span class="st ${dn?'s7':stCls(t.status)}">${esc(stTxt(t.status))}</span>${cardTxt?`<div class="small" style="margin:2px 0 0">${esc(cardTxt)}${t.cardState&&t.cardState!=='ממתין לחיוב'?' · '+esc(t.cardState):''}</div>`:''}${t.notice?`<div class="small" style="margin:2px 0 0;color:#b3261e">ביטול טרם נראה: ${esc(t.notice)}</div>`:''}</td>
 <td class="ac">${t.status==='פתוחה'?`<button type="button" class="btn blue" data-a="send" data-i="${i}">שלח</button>`:''}<button type="button" class="btn" data-a="dup" data-i="${i}">שכפול</button></td></tr>`;
 if(op)html+=`<tr class="det"><td colspan="8"><div style="display:grid;gap:6px">${t.address?`<span>${esc(t.address)}</span>`:''}<span>${esc([t.contact,t.phone].filter(Boolean).join(' · ')||'אין איש קשר')}${t.contact2?' · נוסף: '+esc(t.contact2):''}</span>
 <span class="small" style="margin:0">נפתחה ${esc(fmtD(String(t.created||'').slice(0,10)||t.requested||''))}${t.by?' ע"י '+esc(t.by):''} · מתוכננת ל-${esc(fmtD(t.date))}${t.requested?' · תאריך בקשה '+esc(fmtD(t.requested)):''}</span>${t.office?`<span class="small" style="margin:0">משרד: ${esc(t.office)}</span>`:''}
@@ -629,7 +655,7 @@ $('#tkS').addEventListener('input',()=>{clearTimeout(tkSTimer);const q=$('#tkS')
 async function tkFindSite(t){try{tkSites=await api('siteSearch',{q:t.site||t.customer});const S=tkSites.find(x=>x.customer===t.customer&&x.site===(t.site||''));if(S)tkUnitChips(S.units,unitsOf(t))}catch(_){}}
 async function tkSave(wa){const o={};for(const el of tf.elements)if(el.name)o[el.name]=el.value.trim();o.techs=[...$('#tkTechs').querySelectorAll('input:checked')].map(i=>i.value).join(', ');
 const miss=[];if(!o.date)miss.push('תאריך');if(!o.customer&&!o.uno)miss.push('לקוח');if(!o.desc)miss.push('תיאור');const e=$('#tkErr');if(miss.length){e.textContent='חסר: '+miss.join(', ');e.hidden=false;return}
-if(wa){if(!o.techs){e.textContent='בחרו טכנאי לפני השליחה';e.hidden=false;return}if(o.status==='פתוחה')o.status='נשלחה לטכנאי'}
+if(wa){if(!o.techs){e.textContent='בחרו טכנאי לפני השליחה';e.hidden=false;return}if(!vacWarn(o.techs,o.date))return;if(o.status==='פתוחה')o.status='נשלחה לטכנאי'}
 const bs=[$('#tkSave'),$('#tkSaveWa')];bs.forEach(b=>b.disabled=true);
 try{const r=await api('taskSave',{task:o});o.id=r.id;$('#tkOv').classList.remove('on');tkLoad()}
 catch(err){e.textContent='לא נשמר: '+err.message;e.hidden=false}finally{bs.forEach(b=>b.disabled=false)}}
