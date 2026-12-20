@@ -641,7 +641,12 @@ tf.uno.addEventListener('change',async()=>{const v=tf.uno.value.trim();if(!v)ret
 async function tkSet(t,b,st){b.disabled=true;try{await api('taskStatus',{id:t.id,status:st});t.status=st;tkRender()}catch(err){b.disabled=false;alert('לא עודכן: '+err.message)}}
 function tkSend(t,b){if(t.techs&&!vacWarn(t.techs,t.date))return;if(!t.techs){tkEdit(t);$('#tkErr').textContent='בחרו טכנאי לפני השליחה';$('#tkErr').hidden=false;return}tkSet(t,b,'נשלחה לטכנאי')}
 function tkAck(t,b){tkSet(t,b,'התקבלה')}
-setInterval(()=>{if(me&&me.code&&!$('#vTasks').hidden&&!document.hidden&&!$('#tkOv').classList.contains('on'))tkLoad(true)},60000);
+let tkVer='',tkBadgeV='',tkPinging=false,tkFull=Date.now();
+function tkIdle(){return !$('#vTasks').hidden&&!document.hidden&&!document.querySelector('.ov.on')}
+function tkBadges(){if(me.manager)api('inbList',{mode:'open'}).then(x=>inBadge(x.open)).catch(()=>{});else api('tasks',{mode:'open'}).then(x=>{const n=x.filter(t=>t.cancelled||t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}).catch(()=>{})}
+// בדיקה קלה כל 8 שניות אם משהו השתנה בלוח; טעינה מלאה רק כשיש שינוי (או פעם בשתי דקות)
+setInterval(async()=>{if(!me||!me.code||!API||document.hidden||tkPinging)return;tkPinging=true;try{const r=await api('ping');if(!tkVer)tkVer=r.v;const ch=r.v!==tkVer;
+if((ch||Date.now()-tkFull>120000)&&tkIdle()){tkVer=r.v;tkFull=Date.now();tkLoad(true);if(me.manager)tkBadges()}else if(ch&&r.v!==tkBadgeV){tkBadgeV=r.v;tkBadges()}}catch(e){}finally{tkPinging=false}},8000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&me.code&&API)(!$('#vTasks').hidden?tkLoad(true):api('tasks',{mode:'open'}).then(r=>{if(!me.manager){const n=r.filter(t=>t.cancelled||t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}}).catch(()=>{}))});
 /* לוח מנהל */
 let tkTab='active',tkOpenRow=null,tkDrag=null;
@@ -798,7 +803,7 @@ if(!reg||!('PushManager' in window)||!('Notification' in window)){box.hidden=fal
 if(Notification.permission==='denied'){box.hidden=false;b.hidden=true;t.textContent='ההתראות חסומות בטלפון הזה. צריך לאפשר התראות לאפליקציה בהגדרות.';return}
 const sub=await reg.pushManager.getSubscription();
 if(sub&&Notification.permission==='granted'){box.hidden=true;api('pushSub',{endpoint:sub.endpoint,device:navigator.userAgent}).catch(()=>{});return}
-box.hidden=false;b.hidden=false;t.textContent='כדי לדעת מיד כשמגיעה משימה, גם כשהאפליקציה סגורה:'}
+box.hidden=false;b.hidden=false;t.textContent=me.manager?'כדי לקבל התראה מיד כשטכנאי מקבל משימה, מתחיל לעבוד או שולח כרטיס:':'כדי לדעת מיד כשמגיעה משימה, גם כשהאפליקציה סגורה:'}
 $('#pushOn').onclick=async()=>{const b=$('#pushOn');b.disabled=true;try{const p=await Notification.requestPermission();if(p!=='granted')throw new Error('לא ניתן אישור להתראות');const reg=await swReady;const key=await api('pushKey');let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(key)});await api('pushSub',{endpoint:sub.endpoint,device:navigator.userAgent});$('#pushBox').hidden=true;await api('pushTest')}catch(err){alert('לא הצלחתי להפעיל התראות: '+err.message)}finally{b.disabled=false;pushState()}};
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='refresh'&&me&&me.code){if(!$('#vTasks').hidden)tkLoad(true);else api('tasks',{mode:'open'}).then(r=>{if(!me.manager){const n=r.filter(t=>t.cancelled||t.status==='נשלחה לטכנאי').length;$('#tTasks').textContent=n?`משימות (${n})`:'משימות'}}).catch(()=>{})}});
 if(API){if(me&&me.code)startSrv();else view('Login')}
