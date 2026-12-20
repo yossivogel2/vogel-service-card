@@ -23,7 +23,7 @@ header .in,main{max-width:760px;margin:0 auto}
 header .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 header h1{margin:0;font-size:21px;white-space:nowrap;font-weight:800;line-height:1.1}
 header p{margin:2px 0 0;font-size:14px;opacity:.9}
-nav{display:flex;gap:6px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:0 10px;min-height:40px;font:500 14px Heebo,sans-serif}
 nav button[aria-pressed=true]{background:#fff;color:var(--blue)}
 main{padding:14px 12px 120px;display:grid;gap:12px}
@@ -99,7 +99,7 @@ button{cursor:pointer}
 .chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
 .chips input:focus-visible+span{outline:3px solid #6aa3e6}
 [hidden]{display:none!important}
-main#vTasks.wide{max-width:1500px}
+main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;gap:6px}main.emb iframe{width:100%;height:calc(100dvh - 140px);min-height:420px;border:0;border-radius:12px;background:#fff}.embBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.embBar .btn{min-height:34px;font-size:13px;padding:0 10px}
 .tabs{display:flex;gap:4px;border-bottom:2px solid var(--line)}
 .tabs button{font:inherit;font-size:16px;font-weight:800;padding:10px 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--mut,#566173);cursor:pointer}
 .tabs button[aria-selected=true]{color:light-dark(var(--blue),#8fb8ee);border-bottom-color:light-dark(var(--blue),#8fb8ee)}
@@ -122,7 +122,7 @@ main#vTasks.wide{max-width:1500px}
 <body>
 <header><div class="in">
 <div class="top"><h1>פוגל תפעול</h1>
-<nav aria-label="תפריט"><button type="button" id="tTasks" aria-pressed="false" hidden>משימות</button><button type="button" id="tNew" aria-pressed="true">כרטיס</button><button type="button" id="tHist" aria-pressed="false">היסטוריה</button><button type="button" id="tSet" aria-pressed="false">הגדרות</button></nav></div>
+<nav aria-label="תפריט"><button type="button" id="tTasks" aria-pressed="false" hidden>משימות</button><button type="button" id="tNew" aria-pressed="true">כרטיס</button><button type="button" id="tHist" aria-pressed="false">היסטוריה</button><button type="button" id="tInv" aria-pressed="false" hidden>מלאי</button><button type="button" id="tBon" aria-pressed="false" hidden>💰 בונוס</button><button type="button" id="tSet" aria-pressed="false">הגדרות</button></nav></div>
 <p id="sub">פוגל שרות קירור · כרטיס מס' <span id="noTop">—</span><span id="whoBox" hidden> · <b id="whoName"></b> · <button type="button" id="whoOut" style="background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0;cursor:pointer">יציאה</button></span></p>
 </div></header>
 
@@ -307,6 +307,8 @@ main#vTasks.wide{max-width:1500px}
 </div>
 </div></div>
 
+<main id="vInv" class="emb" hidden><div class="embBar"><span class="small" style="margin:0">ניהול מלאי, מכונות קרח ובונוסים (האפליקציה הקיימת)</span><a class="small" href="https://yossivogel2.github.io/workshop-inventory/%D7%9E%D7%9C%D7%90%D7%99-%D7%91%D7%99%D7%AA-%D7%9E%D7%9C%D7%90%D7%9B%D7%94.html" target="_blank" rel="noopener">פתיחה בחלון נפרד ↗</a><button type="button" class="btn" id="invRe">↻ רענון</button></div><iframe id="invF" title="ניהול מלאי" data-src="https://yossivogel2.github.io/workshop-inventory/%D7%9E%D7%9C%D7%90%D7%99-%D7%91%D7%99%D7%AA-%D7%9E%D7%9C%D7%90%D7%9B%D7%94.html"></iframe></main>
+<main id="vBon" class="emb" hidden><iframe id="bonF" title="דיווח בונוס" data-src="https://yossivogel2.github.io/workshop-inventory/b.html"></iframe></main>
 <main id="vHist" hidden>
 <label>חיפוש לפי מספר מתקן, לקוח או מספר כרטיס<input id="q" type="search"></label>
 <div class="list" id="list"></div>
@@ -558,8 +560,9 @@ $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){delete b.dataset.c;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ov').classList.remove('on');$('#tp').classList.remove('on')}});
 
 /* views */
-function view(v){['Tasks','New','Hist','Set','Login'].forEach(n=>{$('#v'+n).hidden=n!==v;$('#t'+n)?.setAttribute('aria-pressed',n===v)});$('#bar').hidden=v!=='New';document.querySelector('nav').hidden=v==='Login';if(v==='Hist')list();if(v==='Tasks')tkLoad();if(v==='Set'){$('#sLocal').hidden=!!API;$('#sSrv').hidden=!API;if(me)$('#sWho').textContent=me.name+(me.manager?' (מנהל)':'');$('#sNo').value=settings.next||'';$('#sTech').value=settings.tech||'';$('#sMsg').textContent=''}scrollTo(0,0)}
-$('#tNew').onclick=()=>view('New');$('#tTasks').onclick=()=>view('Tasks');$('#tHist').onclick=()=>view('Hist');$('#tSet').onclick=()=>view('Set');
+function embLoad(f){if(f&&!f.src)f.src=f.dataset.src}
+function view(v){if(v==='Inv')embLoad($('#invF'));if(v==='Bon')embLoad($('#bonF'));['Tasks','New','Hist','Set','Login','Inv','Bon'].forEach(n=>{$('#v'+n).hidden=n!==v;$('#t'+n)?.setAttribute('aria-pressed',n===v)});$('#bar').hidden=v!=='New';document.querySelector('nav').hidden=v==='Login';if(v==='Hist')list();if(v==='Tasks')tkLoad();if(v==='Set'){$('#sLocal').hidden=!!API;$('#sSrv').hidden=!API;if(me)$('#sWho').textContent=me.name+(me.manager?' (מנהל)':'');$('#sNo').value=settings.next||'';$('#sTech').value=settings.tech||'';$('#sMsg').textContent=''}scrollTo(0,0)}
+$('#tNew').onclick=()=>view('New');$('#tTasks').onclick=()=>view('Tasks');$('#tInv').onclick=()=>view('Inv');$('#tBon').onclick=()=>view('Bon');$('#invRe').onclick=()=>{const f=$('#invF');f.src=f.dataset.src};$('#tHist').onclick=()=>view('Hist');$('#tSet').onclick=()=>view('Set');
 $('#sSave').onclick=()=>{settings={next:$('#sNo').value.trim(),tech:$('#sTech').value.trim()};ls.set(K.set,settings);$('#sMsg').textContent='נשמר.';if(!$('#f').customer.value){$('#no').value=nextNo();$('#noTop').textContent=nextNo()}if(!$('#techs').value)$('#techs').value=settings.tech};
 let lt;function list(){if(API){clearTimeout(lt);lt=setTimeout(srvList,300);return}const q=$('#q').value.trim().toLowerCase();const h=ls.get(K.hist,[]).filter(r=>!q||[r.uno,r.customer,r.no,r.site].join(' ').toLowerCase().includes(q));
 $('#list').innerHTML=h.length?h.map((r,i)=>`<div class="item"><b>מתקן ${esc(r.uno)} · ${esc(r.customer)}</b><span class="m">כרטיס ${esc(r.no||'—')} · ${esc(fmtD(r.date))} · ${esc(r.techs)}</span><span>${esc((r.desc||'').slice(0,140))}</span>${r.quote?'<span class="m" style="color:light-dark(#9a3b05,#ffb27a);font-weight:700">נדרשת הצעת מחיר / המשך עבודה</span>':''}<button type="button" class="btn" data-i="${i}">פתיחה כטיוטה</button></div>`).join(''):'<p class="small">אין עדיין כרטיסים במכשיר הזה.</p>';
@@ -572,12 +575,12 @@ $('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-op
 /* server mode */
 $('#lGo').onclick=async()=>{const c=$('#lCode').value.trim(),e=$('#lErr');e.hidden=true;me={code:c};try{const u=await api('login');me={code:c,...u};ls.set(K.user,me);startSrv()}catch(err){me=null;e.textContent=err.message;e.hidden=false}};
 $('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
-$('#sOut').onclick=()=>{const c=me&&me.code;if(c&&API)swReady.then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>{if(sb)fetch(API,{method:'POST',body:JSON.stringify({action:'pushUnsub',endpoint:sb.endpoint,code:c})})}).catch(()=>{});$('#whoBox').hidden=true;$('#pushBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
+$('#sOut').onclick=()=>{$('#tInv').hidden=true;$('#tBon').hidden=true;const c=me&&me.code;if(c&&API)swReady.then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>{if(sb)fetch(API,{method:'POST',body:JSON.stringify({action:'pushUnsub',endpoint:sb.endpoint,code:c})})}).catch(()=>{});$('#whoBox').hidden=true;$('#pushBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
 function taskShow(){const on=!!f.taskId.value;$('#taskBox').hidden=!on;if(on)$('#taskNote').textContent='מקושר למשימה: '+(f.taskTitle.value||'');}
 $('#taskUnlink').onclick=()=>{if(!confirm('לנתק את הכרטיס מהמשימה? המשימה לא תיסגר אוטומטית כשהכרטיס יישלח.'))return;f.taskId.value='';f.taskTitle.value='';taskShow();save()};
 $('#tkFree').onclick=()=>{const d=data();if((d.desc||d.customer)&&!confirm('יש כרטיס פתוח שלא נשלח. לפתוח כרטיס חדש? הכרטיס הפתוח יימחק.'))return;blank();save();view('New')};
 $('#whoOut').onclick=()=>$('#sOut').onclick();
-function startSrv(){setTimeout(inPending,0);if(me&&me.manager)api('inbList',{mode:'open'}).then(r=>inBadge(r.open)).catch(()=>{});pushState();$('#tTasks').hidden=false;$('#tSet').hidden=true;$('#whoBox').hidden=false;$('#whoName').textContent=me.name;taskShow();$('#tkMgr').hidden=!me.manager;$('#vTasks').classList.toggle('wide',!!me.manager);if(me.manager){$('#tkQ').placeholder='חיפוש בלוח: לקוח, סניף, מתקן, טכנאי, תיאור';$('#tkQ').setAttribute('aria-label','חיפוש בלוח');$('#fSt').before($('#tkQ'));$('#tkQL').hidden=true;$('#tkFree').hidden=true}$('#tkQL').firstChild.textContent=me.manager?'חיפוש בלוח: לקוח, סניף, מתקן, טכנאי, תיאור':'חיפוש לפי לקוח, מתקן, כתובת או טכנאי';view(ls.get(K.draft,null)?'New':'Tasks');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
+function startSrv(){setTimeout(inPending,0);if(me&&me.manager)api('inbList',{mode:'open'}).then(r=>inBadge(r.open)).catch(()=>{});pushState();$('#tTasks').hidden=false;$('#tInv').hidden=!me.manager;$('#tBon').hidden=!!me.manager;$('#tSet').hidden=true;$('#whoBox').hidden=false;$('#whoName').textContent=me.name;taskShow();$('#tkMgr').hidden=!me.manager;$('#vTasks').classList.toggle('wide',!!me.manager);if(me.manager){$('#tkQ').placeholder='חיפוש בלוח: לקוח, סניף, מתקן, טכנאי, תיאור';$('#tkQ').setAttribute('aria-label','חיפוש בלוח');$('#fSt').before($('#tkQ'));$('#tkQL').hidden=true;$('#tkFree').hidden=true}$('#tkQL').firstChild.textContent=me.manager?'חיפוש בלוח: לקוח, סניף, מתקן, טכנאי, תיאור':'חיפוש לפי לקוח, מתקן, כתובת או טכנאי';view(ls.get(K.draft,null)?'New':'Tasks');if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
 api('parts').then(ps=>{const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
 new MutationObserver(()=>{if($('#plist'))document.querySelectorAll('#parts .part input:first-child:not([list])').forEach(i=>i.setAttribute('list','plist'))}).observe($('#parts'),{childList:true});
 f.uno.addEventListener('change',async()=>{if(!API||!me)return;const box=$('#uInfo');const v=f.uno.value.trim();if(!v){box.hidden=true;return}
