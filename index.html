@@ -68,7 +68,7 @@ button{cursor:pointer}
 .ph button{position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px}
 .add{aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:light-dark(var(--blue),#8fb8ee);font-size:15px;cursor:pointer;text-align:center;padding:6px}
 .pad{position:relative;border:1px solid var(--line);border-radius:10px;background:#fff;height:160px;touch-action:none}
-.pad canvas{width:100%;height:100%;display:block;border-radius:10px}
+.pad canvas{width:100%;height:100%;display:block;border-radius:10px}.pad.locked{touch-action:auto;cursor:pointer}.pad.locked canvas{pointer-events:none}.pad.locked .hint{font-size:15px;font-weight:700;color:#1d4f91}.sigDlg{max-width:900px}#padBig{height:auto}.mic{min-height:38px;font-size:14px;justify-self:start;margin-top:6px}.mic.on{background:#c62828;color:#fff}
 .pad .clr{position:absolute;top:6px;left:6px;border:0;background:#eef2f7;color:#17202b;border-radius:8px;padding:0 10px;min-height:34px;font:500 13px Heebo,sans-serif}
 .pad .hint{position:absolute;bottom:8px;right:10px;color:#8995a6;font-size:13px;pointer-events:none}
 .bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px}
@@ -142,7 +142,7 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 <label>מספר מתקן *<input name="uno" inputmode="numeric"></label>
 </div>
 <div class="row">
-<label>סוג הגז שבו מופעל המתקן<input name="gas" list="gases" placeholder="R404A"></label>
+<label>סוג הגז שבו מופעל המתקן<select name="gas" id="gasSel"><option value="">בחרו…</option><option>R507</option><option>R404A</option><option>R407C</option><option>R134a</option><option>R438A</option><option>R422D</option><option>R23</option><option>R290</option><option>R410A</option><option value="__other">אחר…</option></select></label>
 <label>טכנאים<input name="techs" id="techs"></label>
 </div>
 <input type="hidden" name="clientId"><input type="hidden" name="taskId"><input type="hidden" name="taskTitle">
@@ -152,7 +152,7 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 
 <section>
 <h2>תלונת לקוח, ממצאים, תיאור העבודה *</h2>
-<label><span hidden>תיאור</span><textarea name="desc" aria-label="תלונת לקוח, ממצאים, תיאור העבודה"></textarea></label>
+<label><span hidden>תיאור</span><textarea name="desc" aria-label="תלונת לקוח, ממצאים, תיאור העבודה" spellcheck="true" autocorrect="on" autocapitalize="sentences" lang="he"></textarea></label><button type="button" class="btn mic" data-mic="desc">🎤 הקראה</button>
 </section>
 
 <section>
@@ -197,7 +197,7 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 <h2>תמונות והערות</h2>
 <div class="photos" id="photos"><label class="add" for="file">+ צילום / תמונה</label></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<label>הערות<textarea name="notes" style="min-height:80px"></textarea></label>
+<label>הערות<textarea name="notes" style="min-height:80px" spellcheck="true" autocorrect="on" autocapitalize="sentences" lang="he"></textarea></label><button type="button" class="btn mic" data-mic="notes">🎤 הקראה</button>
 <label class="chk"><input type="checkbox" name="tested">המתקן נבדק בעבודה</label>
 <label class="chk"><input type="checkbox" name="quote">נדרשת הצעת מחיר / המשך עבודה</label>
 </section>
@@ -210,9 +210,9 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 <label>תפקיד החותם<input name="role"></label>
 </div>
 <span class="small" style="font-weight:700">חתימת הלקוח</span>
-<div class="pad" id="padC"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתמו כאן באצבע</span></div>
+<div class="pad locked" id="padC" role="button" tabindex="0" aria-label="פתיחת מסך חתימת הלקוח"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">✍️ לחצו כאן כדי לחתום</span></div>
 <span class="small" style="font-weight:700">חתימת הטכנאי</span>
-<div class="pad" id="padT"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתימת הטכנאי</span></div>
+<div class="pad locked" id="padT" role="button" tabindex="0" aria-label="פתיחת מסך חתימת הטכנאי"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">✍️ לחצו כאן כדי לחתום</span></div>
 </section>
 <p class="err" id="err" hidden></p>
 </div>
@@ -284,6 +284,11 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 <div class="acts"><button type="button" class="btn main" id="mtSave">שמירה</button><button type="button" class="btn" id="mtClose">ביטול</button></div>
 </div></div>
 
+<div class="ov" id="sigOv" role="dialog" aria-modal="true" aria-labelledby="sigT"><div class="dlg sigDlg">
+<h2 id="sigT">חתימה</h2>
+<div class="pad" id="padBig"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתמו כאן באצבע</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn main" id="sigOk" style="flex:1">✓ אישור החתימה</button><button type="button" class="btn" id="sigNo">ביטול</button></div>
+</div></div>
 <div class="ov" id="inOv" role="dialog" aria-modal="true" aria-labelledby="inT"><div class="dlg">
 <h2 id="inT">פנייה חדשה</h2>
 <div style="display:grid;gap:10px">
@@ -399,8 +404,22 @@ c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);x.beginPat
 const end=()=>{if(drawing){drawing=false;save()}};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 el.querySelector('.clr').onclick=()=>{x.clearRect(0,0,c.width,c.height);dirty=false;el.querySelector('.hint').hidden=false;save()};
 const ro=new ResizeObserver(size);ro.observe(c);
-return{get empty(){return!dirty},url(){return dirty?c.toDataURL('image/png'):''},load(u){if(!u)return;dirty=true;el.querySelector('.hint').hidden=true;const i=new Image();i.onload=()=>{size();x.drawImage(i,0,0,c.width,c.height)};i.src=u},clear(){x.clearRect(0,0,c.width,c.height);dirty=false;el.querySelector('.hint').hidden=false}}}
-const padC=pad($('#padC')),padT=pad($('#padT'));
+return{get empty(){return!dirty},url(){return dirty?c.toDataURL('image/png'):''},load(u){if(!u)return;dirty=true;el.querySelector('.hint').hidden=true;const i=new Image();i.onload=()=>{size();const k=Math.min(c.width/i.width,c.height/i.height);const w=i.width*k,h=i.height*k;x.drawImage(i,(c.width-w)/2,(c.height-h)/2,w,h)};i.src=u},clear(){x.clearRect(0,0,c.width,c.height);dirty=false;el.querySelector('.hint').hidden=false}}}
+const padC=pad($('#padC')),padT=pad($('#padT')),padBig=pad($('#padBig'));
+// חתימה במסך נפרד: באזור החתימה בכרטיס אי אפשר לקשקש בטעות בזמן גלילה
+let sigTarget=null;
+function sigOpen(el,p,title){sigTarget=p;$('#sigT').textContent=title;const r=el.getBoundingClientRect();const big=$('#padBig');$('#sigOv').classList.add('on');const w=big.getBoundingClientRect().width||r.width;big.style.height=Math.max(180,Math.min(Math.round(w*0.7),Math.round(innerHeight*0.6)))+'px';padBig.clear()}
+[['#padC',()=>padC,'חתימת הלקוח'],['#padT',()=>padT,'חתימת הטכנאי']].forEach(([id,g,t])=>{const el=$(id);const go=e=>{if(e.target.closest('.clr'))return;sigOpen(el,g(),t)};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}})});
+$('#sigOk').onclick=()=>{if(sigTarget){if(padBig.empty)sigTarget.clear();else sigTarget.load(padBig.url());save()}$('#sigOv').classList.remove('on')};
+$('#sigNo').onclick=()=>$('#sigOv').classList.remove('on');
+// סוג גז: רשימה נפתחת + "אחר"
+function selSet(sel,v){v=String(v||'');if(!v){sel.value='';return}if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;sel.insertBefore(o,sel.querySelector('option[value="__other"]'))}sel.value=v}
+$('#gasSel').addEventListener('change',e=>{const sel=e.target;if(sel.value!=='__other')return;const v=(prompt('סוג הגז:')||'').trim();selSet(sel,v);save()});
+// הקראה (דיבור לטקסט) בעברית. אם הדפדפן לא תומך, הכפתור מוסתר ונשאר המיקרופון של המקלדת
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;document.querySelectorAll('.mic').forEach(b=>{if(!SR){b.hidden=true;return}let rec=null;b.onclick=()=>{if(rec){rec.stop();return}const ta=f[b.dataset.mic];rec=new SR();rec.lang='he-IL';rec.continuous=true;rec.interimResults=false;
+rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=e.results[i][0].transcript.trim();if(t){ta.value=(ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value)+t;save()}}};
+rec.onerror=e=>{if(e.error==='not-allowed')alert('צריך לאשר גישה למיקרופון כדי להקריא.')};rec.onend=()=>{rec=null;b.classList.remove('on');b.textContent='🎤 הקראה'};
+try{rec.start();b.classList.add('on');b.textContent='⏹ עצירת הקראה'}catch(e){rec=null}}})})();
 
 /* photos */
 function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};i.onerror=()=>{URL.revokeObjectURL(u);res(null)};i.src=u})}
@@ -413,7 +432,7 @@ function loadLib(){return window.PDFLib?Promise.resolve(window.PDFLib):new Promi
 async function mergeFp(blob){const L=await loadLib();const out=await L.PDFDocument.load(await blob.arrayBuffer());const src=await L.PDFDocument.load(fp.buf.slice(0),{ignoreEncryption:true});const pg=await out.copyPages(src,src.getPageIndices());pg.forEach(x=>out.addPage(x));return new Blob([await out.save()],{type:'application/pdf'})}
 /* form state */
 function data(){const o={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')o[el.name]=el.checked;else if(el.type==='radio'){if(el.checked)o[el.name]=el.value}else o[el.name]=el.value.trim()}o.parts=getParts();o.sigC=padC.url();o.sigT=padT.url();return o}
-function fill(o){f.reset();f.taskId.value='';f.taskTitle.value='';$('#parts').innerHTML='';for(const el of f.elements){if(!el.name||!(el.name in o))continue;if(el.type==='checkbox')el.checked=!!o[el.name];else if(el.type==='radio')el.checked=o[el.name]===el.value;else el.value=o[el.name]}(o.parts||[]).forEach(p=>addPart(p.n,p.q,p.p));ptot();padC.clear();padT.clear();padC.load(o.sigC);padT.load(o.sigT);hours()}
+function fill(o){f.reset();f.taskId.value='';f.taskTitle.value='';$('#parts').innerHTML='';for(const el of f.elements){if(!el.name||!(el.name in o))continue;if(el.type==='checkbox')el.checked=!!o[el.name];else if(el.type==='radio')el.checked=o[el.name]===el.value;else if(el.tagName==='SELECT')selSet(el,o[el.name]);else el.value=o[el.name]}(o.parts||[]).forEach(p=>addPart(p.n,p.q,p.p));ptot();padC.clear();padT.clear();padC.load(o.sigC);padT.load(o.sigT);hours()}
 function nextNo(){return API?'':(settings.next||'1')}
 function blank(){$('#taskBox').hidden=true;fill({no:nextNo(),date:today(),techs:API&&me?me.name:(settings.tech||''),clientId:uid()});$('#uInfo').hidden=true;photos=[];fp=null;$('#fpBox').hidden=true;drawPhotos();$('#noTop').textContent=nextNo()||'יינתן בסיום';$('#err').hidden=true}
 let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>ls.set(K.draft,data()),300)}
@@ -584,7 +603,7 @@ function startSrv(){setTimeout(inPending,0);if(me&&me.manager)api('inbList',{mod
 api('parts').then(ps=>{const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
 new MutationObserver(()=>{if($('#plist'))document.querySelectorAll('#parts .part input:first-child:not([list])').forEach(i=>i.setAttribute('list','plist'))}).observe($('#parts'),{childList:true});
 f.uno.addEventListener('change',async()=>{if(!API||!me)return;const box=$('#uInfo');const v=f.uno.value.trim();if(!v){box.hidden=true;return}
-try{const u=await api('unit',{uno:v});if(!u)return;if(u.found){[['customer','customer'],['site','site'],['utype','utype'],['gas','gas']].forEach(([k,n])=>{if(!f[n].value&&u[k])f[n].value=u[k]});save()}
+try{const u=await api('unit',{uno:v});if(!u)return;if(u.found){[['customer','customer'],['site','site'],['utype','utype'],['gas','gas']].forEach(([k,n])=>{if(!f[n].value&&u[k]){if(f[n].tagName==='SELECT')selSet(f[n],u[k]);else f[n].value=u[k]}});save()}
 box.replaceChildren();const t=document.createElement('b');t.textContent=u.found?'שירותים אחרונים למתקן':'מתקן חדש, עדיין אין לו היסטוריה';box.append(t);
 (u.last||[]).forEach(r=>{const d=document.createElement('span');d.className='small';d.textContent=`${fmtD(r.date)} · ${r.techs} · ${r.desc}`;box.append(d)});box.hidden=false}catch(_){}});
 /* tasks */
