@@ -649,13 +649,14 @@ $('#tbL').onclick=()=>tkTabSet('links');
 $('#tbI').onclick=()=>tkTabSet('inb');
 // ===== פניות: הודעות מווצאפ (שיתוף באנדרואיד או הדבקה) =====
 let inb={open:0,rows:[]},inUrg='רגיל';
-(()=>{const sp=new URLSearchParams(location.search);if(sp.has('sx')||sp.has('st')||sp.has('su')){const t=[sp.get('st'),sp.get('sx'),sp.get('su')].filter(Boolean).join('\n').trim();if(t)try{sessionStorage.setItem('inbShare',t)}catch(e){}history.replaceState(null,'',location.pathname)}})();
+(()=>{const sp=new URLSearchParams(location.search);if(sp.get('inb')==='new'){try{sessionStorage.setItem('inbShare','\u0001')}catch(e){}history.replaceState(null,'',location.pathname)}else if(sp.has('sx')||sp.has('st')||sp.has('su')){const t=[sp.get('st'),sp.get('sx'),sp.get('su')].filter(Boolean).join('\n').trim();if(t)try{sessionStorage.setItem('inbShare',t)}catch(e){}history.replaceState(null,'',location.pathname)}})();
 function inBadge(n){inb.open=n;$('#tbI').textContent=n?`📥 פניות (${n})`:'📥 פניות'}
-function inPending(){let t='';try{t=sessionStorage.getItem('inbShare')||''}catch(e){}if(!t||!me||!me.code)return;if(!me.manager){try{sessionStorage.removeItem('inbShare')}catch(e){}return}try{sessionStorage.removeItem('inbShare')}catch(e){}view('Tasks');inOpen(t)}
+function inPending(){let t='';try{t=sessionStorage.getItem('inbShare')||''}catch(e){}if(!t||!me||!me.code)return;if(!me.manager){try{sessionStorage.removeItem('inbShare')}catch(e){}return}try{sessionStorage.removeItem('inbShare')}catch(e){}view('Tasks');if(t==='\u0001'){inOpen('');inAutoPaste()}else inOpen(t)}
+async function inAutoPaste(){try{const t=await navigator.clipboard.readText();if(t&&!$('#inTxt').value.trim())$('#inTxt').value=t}catch(e){}}
 function inSetUrg(u){inUrg=u;$('#inUrg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.u===u))}
 $('#inUrg').onclick=e=>{const b=e.target.closest('button[data-u]');if(b)inSetUrg(b.dataset.u)};
 function inOpen(t){$('#inTxt').value=t||'';$('#inNote').value='';inSetUrg('רגיל');$('#inErr').hidden=true;$('#inSave').disabled=false;$('#inSave').textContent='שמירה';$('#inOv').classList.add('on');setTimeout(()=>{if(!t)$('#inTxt').focus()},50)}
-$('#inNew').onclick=()=>inOpen('');
+$('#inNew').onclick=()=>{inOpen('');inAutoPaste()};
 $('#inCancel').onclick=()=>$('#inOv').classList.remove('on');
 $('#inPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){const a=$('#inTxt');a.value=a.value.trim()?a.value.trim()+'\n'+t:t}else throw 0}catch(e){$('#inTxt').focus();$('#inErr').textContent='לא הצלחתי לקרוא מהלוח. לחצו לחיצה ארוכה בתיבה ובחרו "הדבק".';$('#inErr').hidden=false}};
 $('#inSave').onclick=async()=>{const t=$('#inTxt').value.trim(),e=$('#inErr');e.hidden=true;if(!t){e.textContent='אין טקסט לשמירה';e.hidden=false;return}const b=$('#inSave');b.disabled=true;b.textContent='שומר…';try{await api('inbAdd',{text:t,urg:inUrg,note:$('#inNote').value.trim()});b.textContent='נשמר ✓';setTimeout(()=>{$('#inOv').classList.remove('on');if(tkTab!=='inb')tkTabSet('inb');else inLoad(true)},500)}catch(err){b.disabled=false;b.textContent='שמירה';e.textContent=err.message;e.hidden=false}};
