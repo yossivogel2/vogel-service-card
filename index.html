@@ -163,6 +163,8 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 <div class="tmw"><label>שעת סיום<input name="t2" class="tm" readonly placeholder="בחירת שעה"></label><button type="button" class="now" data-t="t2">עכשיו</button></div>
 </div>
 <div class="tot" id="tot"></div>
+<label class="chk"><input type="checkbox" name="lunch">עצרתי להפסקת צהריים אצל הלקוח (לא מחויב)</label>
+<label id="lunchL" hidden>משך ההפסקה<select name="lunchm"><option value="15">15 דקות</option><option value="30" selected>30 דקות</option><option value="45">45 דקות</option><option value="60">שעה</option></select></label>
 <div class="row3">
 <label>גז (ק"ג)<input name="gaskg" inputmode="decimal"></label>
 <label>שמן (ליטר)<input name="oil" inputmode="decimal"></label>
@@ -453,9 +455,10 @@ $('#tpNow').onclick=()=>{const n=new Date();tpSet(n.getHours(),n.getMinutes())};
 $('#tpNo').onclick=()=>$('#tp').classList.remove('on');
 $('#tpOk').onclick=()=>{f[tpFor].value=pad2(wGet($('#whH')))+':'+pad2(wGet($('#whM')));$('#tp').classList.remove('on');hours();save();f[tpFor].focus()};
 document.querySelectorAll('.now').forEach(b=>b.onclick=()=>{const n=new Date();f[b.dataset.t].value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');hours();save()});
-function mins(){const a=f.t1.value,b=f.t2.value;if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return null;let m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;return m}
+function mins(){const a=f.t1.value,b=f.t2.value;if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return null;let m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;if(f.lunch&&f.lunch.checked)m=Math.max(0,m-(+f.lunchm.value||0));return m}
 function hrsTxt(){const m=mins();return m==null?'':`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} שעות`}
-function hours(){$('#tot').textContent=hrsTxt()?'סה"כ '+hrsTxt():''}
+function hours(){const L=f.lunch&&f.lunch.checked;$('#lunchL').hidden=!L;$('#tot').textContent=hrsTxt()?'סה"כ '+hrsTxt()+(L?' (אחרי ניכוי הפסקה של '+f.lunchm.value+' דק\')':''):''}
+f.lunch.addEventListener('change',()=>{hours();save()});f.lunchm.addEventListener('change',()=>{hours();save()});
 
 /* canvas card */
 const W=1240,H=1754,M=56;
@@ -491,7 +494,7 @@ ctx.strokeStyle='#c9d3e3';ctx.lineWidth=1;for(let ly=top+82;ly<top+hgt-10;ly+=36
 wrap(o.desc,rw-30,21).slice(0,19).forEach((ln,i)=>T(ln,R-16,top+76+i*36,21));
 box(lx,top,lw,hgt);let ly=top+36;const lr=lx+lw-14;
 const kv=(k,v)=>{const lines=wrap(v,lw-28,20);T(k,lr,ly,18,true,'right','#3a4659');ly+=28;lines.slice(0,3).forEach(l=>{T(l||'—',lr,ly,20);ly+=28});ly+=8};
-kv('שעות עבודה אצל הלקוח',(o.t1&&o.t2)?`${o.t1}–${o.t2} (${hrsTxt()})`:'');
+kv('שעות עבודה אצל הלקוח',(o.t1&&o.t2)?`${o.t1}–${o.t2} (${hrsTxt()}${o.lunch?' נטו, אחרי הפסקת צהריים של '+(o.lunchm||30)+' דק\'':''})`:'');
 kv('כמות הגז / שמן',`${o.gaskg?o.gaskg+' ק"ג':'—'}   ·   שמן: ${o.oil?o.oil+' ליטר':'—'}${o.oiltype?' ('+o.oiltype+')':''}`);
 kv('חומרי הלחמה / סוג · חנקן יבש',`${o.braze||'—'}   ·   חנקן: ${o.n2||'—'}`);
 kv('חומרי ייבוש / סוג / כמות',o.drier);
