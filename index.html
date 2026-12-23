@@ -312,6 +312,9 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 <div class="pad" id="padBig"><canvas></canvas><button type="button" class="clr">ניקוי</button><span class="hint">חתמו כאן באצבע</span></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn main" id="sigOk" style="flex:1">✓ אישור החתימה</button><button type="button" class="btn" id="sigNo">ביטול</button></div>
 </div></div>
+<div class="ov" id="uvOv" role="dialog" aria-modal="true" aria-labelledby="uvT"><div class="dlg">
+<div class="fbar" style="justify-content:space-between"><h2 id="uvT" style="margin:0">🗂 תיק מתקן</h2><button type="button" class="btn" id="uvClose">✕ סגירה</button></div>
+<div class="fbar" id="uvUnits" style="margin:8px 0"></div><div id="uvBoxD"></div></div></div>
 <div class="ov" id="inOv" role="dialog" aria-modal="true" aria-labelledby="inT"><div class="dlg">
 <h2 id="inT">פנייה חדשה</h2>
 <div style="display:grid;gap:10px">
@@ -825,7 +828,7 @@ if(tray.length)h+=`<div class="tray"><div class="fbar" style="justify-content:sp
 ${tray.map(f=>{const g=guessSub(f.name);return `<div class="cuI" style="flex-wrap:wrap"><span style="flex:1 1 200px">${esc(f.name)} <span class="small">· ${esc(fmtD(f.date))}</span></span><button type="button" class="btn" data-file="${esc(f.id)}">פתיחה</button><select aria-label="תיקייה"><option value="">לאיזו תיקייה?</option>${SUBS.map(x=>`<option${x===g?' selected':''}>${x}</option>`).join('')}</select><button type="button" class="btn blue" data-ff="${esc(f.id)}">✓ תיוק</button></div>`}).join('')}</div>`;
 else if(ts.some(t=>TK_OPEN.includes(t.status)))h+='<p class="small">📂 יש משימה פתוחה על המתקן, לכן התיק בחוץ.</p>';
 h+='<h4>תיקיות בתיק</h4>';const any=u.files.some(f=>f.sub);
-h+=SUBS.map(sb=>{const fs=u.files.filter(f=>f.sub===sb);return fs.length?`<details class="cuU" style="margin:4px 0"><summary>📁 ${sb} <b>(${fs.length})</b></summary><div class="cuIn">${fs.map(fileRow).join('')}</div></details>`:''}).join('');
+h+=SUBS.map(sb=>{const fs=u.files.filter(f=>f.sub===sb);return fs.length?`<details class="cuU" style="margin:4px 0"><summary>📁 ${sb} <b>(${fs.length})</b></summary><div class="cuIn">${fs.map(fileRow).join('')}</div></details>`:(u.folder?`<div class="cuU" style="margin:4px 0;padding:8px 12px;color:#667">📁 ${sb} <span class="small">(ריקה)</span></div>`:'')}).join('');
 if(!any)h+='<p class="small">עוד לא תויקו קבצים. אפשר להעלות חשבונית, תעודת משלוח, הצעת מחיר ועוד.</p>';return h}
 
 /* צורת העבודה עם הלקוח (מנהלים) */
@@ -868,7 +871,7 @@ if(!live.length&&!tIt.length&&!blArch)h+='<p class="small">אין כרגע תי�
 L.innerHTML=h;
 $('#blA').onclick=()=>{blArch=!blArch;blSel=null;blLoad()};
 L.querySelectorAll('[data-bl]').forEach(x=>x.onclick=()=>{blSel=blSel===x.dataset.bl?null:x.dataset.bl;blRender();if(blSel)$('#blD').scrollIntoView({behavior:'smooth',block:'start'})});
-if(b)blWire(b);if(ti){$('#blX').onclick=()=>{blSel=null;blRender()};uvLoad(ti.uno)}else if(b)uvLoad(b.uno)}
+if(b)blWire(b);if(ti){$('#blX').onclick=()=>{blSel=null;blRender()};uvLoad(ti.uno,'#uvBox',ti.t.customer)}else if(b)uvLoad(b.uno,'#uvBox',b.customer)}
 function blDetail(b){const ck=blCheck(b);const c=b.c;
 return `<section class="blD" id="blD"><div class="fbar" style="justify-content:space-between"><h3 style="margin:0">${esc(b.customer)} · ${esc(b.uno)} · כרטיס ${esc(b.card)}</h3><button type="button" class="btn" id="blX">✕ סגירה</button></div>
 <div class="blSt">${blSt.map((s,i)=>`<span class="${i<b.stage?'d':i===b.stage?'c':''}">${i<b.stage?'✓ ':''}${esc(s)}</span>`).join('')}</div>
@@ -896,15 +899,15 @@ if($('#blGo'))$('#blGo').onclick=async()=>{const g=$('#blGo');if(b.stage===0&&!b
 const bad=blCheck(b).filter(x=>x.st==='bad');if(b.stage===1&&bad.length&&!confirm('יש אי-התאמות:\n'+bad.map(x=>'• '+x.n+': '+x.t).join('\n')+'\n\nלסמן שנבדק בכל זאת?'))return;
 g.disabled=true;try{await api('billStep',{id:b.id,from:b.stage});if(b.stage===3)blSel=null;await blLoad()}catch(err){alert('לא עודכן: '+err.message);g.disabled=false}}}
 function blTaskItems(){const out=[];const T=today();blTasks.forEach(t=>{let us=unitsOf(t).filter(u=>!(t.doneUnits||[]).includes(u));if(!us.length)us=[''];us.forEach(u=>out.push({key:'T:'+t.id+':'+u,t,uno:u,late:t.date&&t.date<T}))});return out.sort((a,b)=>String(a.t.date).localeCompare(String(b.t.date)))}
-async function uvLoad(uno){const B=$('#uvBox');if(!B)return;if(!uno){B.innerHTML='<p class="small">אין מספר מתקן במשימה, ולכן אין תיק להציג. אפשר להוסיף מספר מתקן בעריכת המשימה.</p>';return}
-B.innerHTML='<p class="small">טוען את תיק המתקן…</p>';try{const d=await api('unitView',{uno});const X=$('#uvBox');if(!X)return;
-X.innerHTML=(d.folder?cuFilesH({files:d.files,folder:d.folder},d.tasks):'<p class="small">עוד אין תיקייה בדרייב למתקן הזה. היא נפתחת עם הכרטיס הראשון או הקובץ הראשון.</p>')+'<h4>כרטיסי שירות</h4>'+(d.cards.map(x=>`<div class="cuI"><span><b>כרטיס ${esc(x.no)}</b> · ${esc(fmtD(String(x.date).slice(0,10)))} · ${esc(x.techs||'')}<br><span class="small">${esc(x.desc||'')}</span></span><button type="button" class="btn" data-card="${esc(x.no)}">📄 פתיחה</button></div>`).join('')||'<p class="small">אין כרטיסים.</p>')+'<h4>משימות</h4>'+(d.tasks.map(t=>`<div class="cuI"><span>${esc(fmtD(t.date))} · ${esc(t.status)}${t.techs?' · '+esc(t.techs):''}<br><span class="small">${esc(t.desc)}</span></span></div>`).join('')||'<p class="small">אין משימות.</p>');
-uvWire(X,uno)}catch(err){const X=$('#uvBox');if(X)X.innerHTML='';if(X)cuErr(X,'לא הצלחתי לטעון את התיק: '+err.message)}}
-function uvWire(X,uno){const busy=(b,t)=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent=t},free=b=>{b.disabled=false;b.textContent=b.dataset.t};
+async function uvLoad(uno,sel,cust){sel=sel||'#uvBox';const B=$(sel);if(!B)return;if(!uno){B.innerHTML='<p class="small">אין מספר מתקן במשימה, ולכן אין תיק להציג. אפשר להוסיף מספר מתקן בעריכת המשימה.</p>';return}
+B.innerHTML='<p class="small">טוען את תיק המתקן…</p>';try{const d=await api('unitView',{uno,customer:cust||''});const X=$(sel);if(!X)return;
+X.innerHTML=(d.folder?cuFilesH({files:d.files,folder:d.folder},d.tasks):'<p class="small">לא הצלחתי לפתוח את התיקייה בדרייב. נסו שוב בעוד רגע.</p>')+'<h4>כרטיסי שירות</h4>'+(d.cards.map(x=>`<div class="cuI"><span><b>כרטיס ${esc(x.no)}</b> · ${esc(fmtD(String(x.date).slice(0,10)))} · ${esc(x.techs||'')}<br><span class="small">${esc(x.desc||'')}</span></span><button type="button" class="btn" data-card="${esc(x.no)}">📄 פתיחה</button></div>`).join('')||'<p class="small">אין כרטיסים.</p>')+'<h4>משימות</h4>'+(d.tasks.map(t=>`<div class="cuI"><span>${esc(fmtD(t.date))} · ${esc(t.status)}${t.techs?' · '+esc(t.techs):''}<br><span class="small">${esc(t.desc)}</span></span></div>`).join('')||'<p class="small">אין משימות.</p>');
+uvWire(X,uno,sel,cust)}catch(err){const X=$(sel);if(X)X.innerHTML='';if(X)cuErr(X,'לא הצלחתי לטעון את התיק: '+err.message)}}
+function uvWire(X,uno,sel,cust){const busy=(b,t)=>{b.disabled=true;b.dataset.t=b.textContent;b.textContent=t},free=b=>{b.disabled=false;b.textContent=b.dataset.t};
 X.querySelectorAll('[data-card]').forEach(b=>b.onclick=async()=>{busy(b,'טוען…');try{const r=await api('cardOpen',{no:b.dataset.card});b64dl(r.name,'application/pdf',r.pdf)}catch(err){alert('לא הצלחתי לפתוח: '+err.message)}free(b)});
 X.querySelectorAll('[data-file]').forEach(b=>b.onclick=async()=>{busy(b,'טוען…');try{const r=await api('fileOpen',{id:b.dataset.file});b64dl(r.name,r.mime,r.b64)}catch(err){alert('לא הצלחתי לפתוח: '+err.message)}free(b)});
-X.querySelectorAll('[data-ff]').forEach(b=>b.onclick=async()=>{const sel=b.parentElement.querySelector('select');if(!sel.value){alert('בחרו לאיזו תיקייה לתייק');sel.focus();return}busy(b,'מתייק…');try{await api('fileFile',{id:b.dataset.ff,sub:sel.value});uvLoad(uno)}catch(err){alert('לא תויק: '+err.message);free(b)}});
-X.querySelectorAll('[data-ffa]').forEach(b=>b.onclick=async()=>{busy(b,'מתייק…');try{const r=await api('fileFileAll',{folder:b.dataset.ffa});if(r.left)alert(r.left+' קבצים לא זוהו ונשארו במגש. בחרו להם תיקייה.');uvLoad(uno)}catch(err){alert('לא תויק: '+err.message);free(b)}})}
+X.querySelectorAll('[data-ff]').forEach(b=>b.onclick=async()=>{const sel=b.parentElement.querySelector('select');if(!sel.value){alert('בחרו לאיזו תיקייה לתייק');sel.focus();return}busy(b,'מתייק…');try{await api('fileFile',{id:b.dataset.ff,sub:sel.value});uvLoad(uno,sel,cust)}catch(err){alert('לא תויק: '+err.message);free(b)}});
+X.querySelectorAll('[data-ffa]').forEach(b=>b.onclick=async()=>{busy(b,'מתייק…');try{const r=await api('fileFileAll',{folder:b.dataset.ffa});if(r.left)alert(r.left+' קבצים לא זוהו ונשארו במגש. בחרו להם תיקייה.');uvLoad(uno,sel,cust)}catch(err){alert('לא תויק: '+err.message);free(b)}})}
 // קריאת הזמנת לקוח מקומקס (PDF): מספר הזמנה, כ.ש., פרויקט, שורות ושעות עבודה. pdf.js נטען רק כשצריך
 let pdfjsP=null;
 function pdfjs(){return pdfjsP||(pdfjsP=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';return m}))}
@@ -944,18 +947,23 @@ html+=`<div class="tw"><table class="bt">${head}<tbody>`;
 rs.forEach(t=>{const i=tasks.indexOf(t),us=unitsOf(t),dn=t.status==='בוצעה',cx=t.status==='בוטלה',drag=tkTab==='active'&&!dn&&!cx,op=tkOpenRow===t.id;
 const cardTxt=t.card?'כרטיס '+String(t.card).replace(/\s*\([^)]*\)/g,''):'';
 html+=`<tr class="r${dn?' dn':''}${cx?' cx':''}" data-id="${esc(t.id)}"${drag?' draggable="true"':''}><td>${drag?'<span class="grip" aria-hidden="true">⋮⋮</span>':''}${esc(t.time||'')}</td><td>${esc(t.region||'')}</td><td><b>${esc(t.customer)}</b>${t.site?' · '+esc(t.site):''}</td><td>${us.length>1?us.length+' מתקנים: ':''}${esc(us.join(', '))}</td><td>${esc(t.desc)}</td><td>${techCell(t)}</td><td><span class="st ${dn?'s7':stCls(t.status)}">${esc(stTxt(t.status))}</span>${cardTxt?`<div class="small" style="margin:2px 0 0">${esc(cardTxt)}${t.cardState&&t.cardState!=='ממתין לחיוב'?' · '+esc(t.cardState):''}</div>`:''}${t.notice?`<div class="small" style="margin:2px 0 0;color:#b3261e">ביטול טרם נראה: ${esc(t.notice)}</div>`:''}</td>
-<td class="ac"><button type="button" class="btn${t.order?' ord':''}" data-a="ord" data-i="${i}" title="הזמנה בקומקס">${t.order?'✓ '+(/^\d{4,}$/.test(t.order)?esc(t.order):'הזמנה'):'הזמנה'}</button>${t.status==='פתוחה'?`<button type="button" class="btn blue" data-a="send" data-i="${i}">שלח</button>`:''}<button type="button" class="btn" data-a="dup" data-i="${i}">שכפול</button></td></tr>`;
+<td class="ac">${us.length?`<button type="button" class="btn" data-a="uv" data-i="${i}" title="תיק המתקן">🗂 תיק</button>`:''}<button type="button" class="btn${t.order?' ord':''}" data-a="ord" data-i="${i}" title="הזמנה בקומקס">${t.order?'✓ '+(/^\d{4,}$/.test(t.order)?esc(t.order):'הזמנה'):'הזמנה'}</button>${t.status==='פתוחה'?`<button type="button" class="btn blue" data-a="send" data-i="${i}">שלח</button>`:''}<button type="button" class="btn" data-a="dup" data-i="${i}">שכפול</button></td></tr>`;
 if(op)html+=`<tr class="det"><td colspan="8"><div style="display:grid;gap:6px">${t.address?`<span>${esc(t.address)}</span>`:''}<span>${esc([t.contact,t.phone].filter(Boolean).join(' · ')||'אין איש קשר')}${t.contact2?' · נוסף: '+esc(t.contact2):''}</span>
 <span class="small" style="margin:0">נפתחה ${esc(fmtD(String(t.created||'').slice(0,10)||t.requested||''))}${t.by?' ע"י '+esc(t.by):''} · מתוכננת ל-${esc(fmtD(t.date))}${t.requested?' · תאריך בקשה '+esc(fmtD(t.requested)):''}</span>${t.office?`<span class="small" style="margin:0">משרד: ${esc(t.office)}</span>`:''}
 <div class="tacts">${!dn&&!cx?unitBtns(t,i):''}${['נשלחה לטכנאי','התקבלה','בביצוע'].includes(t.status)?`<button type="button" class="btn" data-a="move" data-i="${i}">העברה לטכנאי אחר</button>`:''}<button type="button" class="btn" data-a="edit" data-i="${i}">עריכה</button>${!t.card?`<button type="button" class="btn" data-a="del" data-i="${i}" style="color:#b3261e">מחיקה</button>`:''}${drag?`<label class="small" style="margin:0;display:inline-flex;gap:6px;align-items:center">העברה ליום<input type="date" data-mv="${i}" value="${esc(t.date)}" style="width:auto;min-height:36px"></label>`:''}</div></div></td></tr>`});
 html+='</tbody></table></div></div>'});
 L.innerHTML=(html||'<p class="small">אין משימות להצגה.</p>')+(tkTab==='hist'?'<div class="oldh" id="oldH"></div>':'');if(tkTab==='hist')oldHist();
-L.querySelectorAll('button[data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=tasks[+b.dataset.i];const a=b.dataset.a;if(a==='card')tkCard(t,b.dataset.u);if(a==='edit')tkEdit(t);if(a==='send')tkSend(t,b);if(a==='move')tkEdit(t,true);if(a==='dup')tkEdit(t,false,true);if(a==='del')tkDel(t,b);if(a==='ord')tkOrder(t,b)});
+L.querySelectorAll('button[data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=tasks[+b.dataset.i];const a=b.dataset.a;if(a==='card')tkCard(t,b.dataset.u);if(a==='edit')tkEdit(t);if(a==='send')tkSend(t,b);if(a==='move')tkEdit(t,true);if(a==='dup')tkEdit(t,false,true);if(a==='del')tkDel(t,b);if(a==='ord')tkOrder(t,b);if(a==='uv')uvOpen(t)});
 L.querySelectorAll('input[data-mv]').forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onchange=()=>{if(inp.value)tkMove(tasks[+inp.dataset.mv],inp.value)}});
 L.querySelectorAll('tr.r').forEach(tr=>{tr.onclick=()=>{tkOpenRow=tkOpenRow===tr.dataset.id?null:tr.dataset.id;tkBoard()};
 tr.ondragstart=e=>{tkDrag=tr.dataset.id;e.dataTransfer.setData('text/plain',tkDrag);e.dataTransfer.effectAllowed='move';tr.classList.add('drag')};tr.ondragend=()=>{tkDrag=null;tr.classList.remove('drag');L.querySelectorAll('.dg.hot').forEach(x=>x.classList.remove('hot'))}});
 if(tkTab==='active')L.querySelectorAll('.dg').forEach(g=>{g.ondragover=e=>{if(!tkDrag)return;e.preventDefault();L.querySelectorAll('.dg.hot').forEach(x=>x!==g&&x.classList.remove('hot'));g.classList.add('hot')};
 g.ondrop=e=>{e.preventDefault();g.classList.remove('hot');const id=e.dataTransfer.getData('text/plain')||tkDrag;const t=tasks.find(x=>x.id===id);if(t&&t.date!==g.dataset.day)tkMove(t,g.dataset.day)}})}
+function uvOpen(t){const us=unitsOf(t);let cur=us[0];$('#uvT').textContent='🗂 '+(t.customer||'')+(t.site?' · '+t.site:'');
+const draw=()=>{const U=$('#uvUnits');U.innerHTML=us.length>1?us.map(u=>`<button type="button" class="btn${u===cur?' blue':''}" data-u="${esc(u)}">מתקן ${esc(u)}</button>`).join(''):`<span class="small" style="margin:0">מתקן ${esc(cur)}</span>`;
+U.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{cur=b.dataset.u;draw()});uvLoad(cur,'#uvBoxD',t.customer)};
+$('#uvOv').classList.add('on');draw()}
+$('#uvClose').onclick=()=>$('#uvOv').classList.remove('on');
 async function tkOrder(t,b){const on=!t.order;let no='';if(on){no=prompt('מספר ההזמנה בקומקס (אפשר להשאיר ריק ולהשלים אחר כך)','');if(no===null)return;no=no.replace(/\D/g,'')}else if(!confirm('להוריד את ההזמנה מהמשימה?'))return;const prev=t.order;t.order=on?(no||'נפתחה'):'';tkBoard();try{await api('taskOrder',{id:t.id,on,no})}catch(err){t.order=prev;tkBoard();alert('לא עודכן: '+err.message)}}
 /* היסטוריה ישנה */
 let oldCache={q:null,data:null},oldOpen=null;
