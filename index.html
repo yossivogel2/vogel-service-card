@@ -861,8 +861,8 @@ $('#tmC').onclick=show;$('#tmS').onclick=async()=>{const n={terms:$('#tmT').valu
 
 /* 💰 לוח חיוב (מנהלים בלבד) */
 let blRows=[],blTasks=[],blSt=[],blAct=[],blSel=null,blArch=false,blUrls={},blFl='all',blCard=null;
-async function blLoad(quiet){const L=$('#tkList');if(!quiet)L.innerHTML='<p class="small">טוען את לוח החיוב…</p>';else if(blSel||document.activeElement&&L.contains(document.activeElement))return;
-try{let r;if(blArch)r=await api('billList',{mode:'arch'});else{const o=await api('outList');r=o.bill;blTasks=o.tasks}if(tkTab!=='bill')return;blRows=r.rows;blSt=r.st;blAct=r.act;blRender()}catch(err){if(!quiet)cuErr(L,'לא הצלחתי לטעון: '+err.message)}}
+async function blLoad(quiet,force){const L=$('#tkList');if(!quiet)L.innerHTML='<p class="small">טוען את לוח החיוב…</p>';else if(!force&&(blSel||document.activeElement&&L.contains(document.activeElement)))return;
+try{let r;if(blArch)r=await api('billList',{mode:'arch'});else{const o=await api('outList');r=o.bill;blTasks=o.tasks;blIn=o.inbox||[];blInFolder=o.inFolder||''}if(tkTab!=='bill')return;blRows=r.rows;blSt=r.st;blAct=r.act;blRender();inAuto()}catch(err){if(!quiet)cuErr(L,'לא הצלחתי לטעון: '+err.message)}}
 const ukey=s=>{const m=String(s||'').match(/(\d{1,5})\s*[\/\\]\s*(\d{2,4})(?!\d)/);return m?String(+m[1])+'/'+m[2].slice(-2):''};
 function netMin(c){const a=c.t1,b=c.t2;if(!/^\d\d:\d\d$/.test(a)||!/^\d\d:\d\d$/.test(b))return null;let m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;if(c.lunch)m=Math.max(0,m-30);return m}
 const normN=s=>String(s||'').replace(/["'״׳.,()\-\/\\]/g,' ').replace(/\s+/g,' ').trim();
@@ -877,18 +877,42 @@ else add('שעות עבודה (ש"ע)',m!=null&&Math.abs(+P.hours*60-m)<=5?'ok':
 const items=(P.items||[]).map(x=>normN(x.name));
 (b.c.parts||[]).filter(x=>x.n).forEach(x=>{const n=normN(x.n),w=n.split(' ').filter(t=>t.length>=3);const hit=items.some(it=>it.includes(n)||n.includes(it)&&it.length>=3||w.length&&w.filter(t=>it.includes(t)).length>=Math.min(2,w.length));add(x.n+(x.q?' × '+x.q:''),hit?'ok':'bad',hit?'✓ בהזמנה':'✕ לא נמצא בהזמנה')});
 return out}
+let blIn=[],blInP={},blInBusy=false,blInFolder='';
+function inMatch(P){if(!P)return[];const open=blRows.filter(b=>b.stage<4);const no=String(P.orderNo||'');
+let m=no?open.filter(b=>String(b.order)===no):[];if(m.length)return m;
+const free=open.filter(b=>!b.orderFile);m=P.cards&&P.cards.length?free.filter(b=>P.cards.includes(String(b.card))):[];if(m.length)return m;
+const pk=ukey(P.project);return pk?free.filter(b=>ukey(b.uno)===pk):[]}
+async function inParse(x){if(blInP[x.id])return blInP[x.id];const r=await api('inordFile',{id:x.id});const s=atob(r.b64),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i);
+let P=null;try{P=await cxOrderParse(u8.buffer.slice(0))}catch(e){console.warn(e)}if(P&&!P.orderNo){const m=String(x.subject).match(/\d{7}/);if(m)P.orderNo=m[0]}
+return blInP[x.id]={P,url:URL.createObjectURL(new Blob([u8],{type:'application/pdf'}))}}
+async function inAuto(){if(blInBusy||blArch||!blIn.length)return;blInBusy=true;let moved=0;
+try{for(const x of blIn){let d;try{d=await inParse(x)}catch(e){continue}const m=inMatch(d.P);if(m.length===1){try{await api('inordAssign',{id:x.id,billId:m[0].id,parsed:d.P||{},auto:true});moved++}catch(e){console.warn(e)}}}}finally{blInBusy=false}
+if(moved){blLoad(true,true)}else if(tkTab==='bill'&&!blSel)blRender()}
+function inDetail(x){const d=blInP[x.id],P=d&&d.P;const m=P?inMatch(P):[];const opts=blRows.filter(b=>b.stage<4).sort((a,b)=>(m.includes(b)?0:1)-(m.includes(a)?0:1)||a.customer.localeCompare(b.customer,'he'));
+return `<section class="blD" id="blD"><div class="fbar" style="justify-content:space-between"><h3 style="margin:0">🧾 הזמנה שנשמרה${P&&P.orderNo?' '+esc(P.orderNo):''}</h3><button type="button" class="btn" id="blX">✕ סגירה</button></div>
+<p class="small" style="margin:0">התקבלה ${esc(fmtD(String(x.date).slice(0,10)))} · ${esc(x.subject||'')}</p>
+${!d?'<p class="small">קורא את ההזמנה…</p>':`<div class="blChk" style="display:grid;gap:4px"><div><span>מספר הזמנה</span><span>${esc(P&&P.orderNo||'?')}</span></div><div><span>כרטיס בשורת כ.ש.</span><span class="${P&&P.cards&&P.cards.length?'':'unk'}">${esc(P&&P.cards&&P.cards.length?P.cards.join(', '):'? לא כתוב')}</span></div><div><span>פרויקט</span><span class="${P&&P.project?'':'unk'}">${esc(P&&P.project||'? ריק')}</span></div></div>
+<p style="margin:0">${m.length>1?'נמצאו כמה תיקים מתאימים. בחרו את הנכון:':m.length?'':'לא מצאתי לבד לאיזה תיק ההזמנה שייכת. בחרו תיק:'}</p>
+<div class="fbar"><select id="inSel" style="flex:1 1 280px"><option value="">לאיזה תיק?</option>${opts.map(b=>`<option value="${esc(b.id)}">${m.includes(b)?'⭐ ':''}${esc(b.customer)} · ${esc(b.uno)} · כרטיס ${esc(b.card)}${b.order?' · הזמנה '+esc(b.order):''}${b.orderFile?' (כבר יש הזמנה)':''}</option>`).join('')}</select><button type="button" class="btn blue" id="inGo">✓ שיוך לתיק</button><button type="button" class="btn" id="inDrop" style="color:#b3261e">לא רלוונטי, למחוק</button></div>
+<iframe id="inF" title="ההזמנה שנשמרה" style="width:100%;height:620px;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>`}</section>`}
+function inWire(x){$('#blX').onclick=()=>{blSel=null;blRender()};const d=blInP[x.id];
+if(!d){inParse(x).then(()=>{if(blSel==='IN:'+x.id)blRender()}).catch(err=>{const D=$('#blD');if(D)cuErr(D,'לא הצלחתי לקרוא את ההזמנה: '+err.message)});return}
+$('#inF').src=d.url+'#navpanes=0&view=FitH';
+$('#inGo').onclick=async()=>{const v=$('#inSel').value;if(!v){alert('בחרו תיק');return}const g=$('#inGo');g.disabled=true;g.textContent='משייך…';try{await api('inordAssign',{id:x.id,billId:v,parsed:d.P||{}});blSel=null;await blLoad()}catch(err){alert('לא שויך: '+err.message);g.disabled=false;g.textContent='✓ שיוך לתיק'}};
+$('#inDrop').onclick=async()=>{if(!confirm('למחוק את ההזמנה הזו מהרשימה? הקובץ יעבור לפח של הדרייב.'))return;try{await api('inordDrop',{id:x.id});blSel=null;await blLoad()}catch(err){alert(err.message)}}}
 function blFolders(){const m=new Map();const g=(uno,cust)=>{const k=ukey(uno)||String(uno||'').trim()||('?'+cust);if(!m.has(k))m.set(k,{key:k,uno:uno||'',customer:cust||'',tasks:[],bills:[]});return m.get(k)};
 if(!blArch)blTaskItems().forEach(x=>g(x.uno,x.t.customer).tasks.push(x));blRows.forEach(b=>g(b.uno,b.customer).bills.push(b));
 return[...m.values()].map(f=>{f.bills.sort((a,b)=>a.stage-b.stage||b.days-a.days);f.stage=f.bills.length?f.bills[0].stage:-1;f.days=f.bills.reduce((x,b)=>Math.max(x,b.days||0),0);f.late=f.days>=5||f.tasks.some(x=>x.late);f.noOrd=f.bills.some(b=>!b.order)||f.tasks.some(x=>!x.t.order);f.bad=f.bills.some(b=>b.orderFile&&blCheck(b).some(c=>c.st==='bad'));return f}).sort((a,b)=>(b.late-a.late)||(b.days-a.days)||a.customer.localeCompare(b.customer,'he'))}
 function blRender(){const L=$('#tkList');const F=blFolders();
 const stName=f=>f.stage>=0?blSt[f.stage]:'🔧 משימה פתוחה';
-let h=`<div class="fbar" style="margin-bottom:8px;justify-content:space-between"><b style="font-size:18px">📂 תיקים בחוץ${blArch?' · ארכיון (חזרו פנימה)':''}</b><span>${blArch?'':`<span class="tg r">${F.filter(f=>f.days>=5).length} תקועים 5 ימים ומעלה</span>`}<button type="button" class="btn" id="blA">${blArch?'→ חזרה ללוח':'🗄 ארכיון'}</button></span></div>`;
+let h=`<div class="fbar" style="margin-bottom:8px;justify-content:space-between"><b style="font-size:18px">📂 תיקים בחוץ${blArch?' · ארכיון (חזרו פנימה)':''}</b><span>${blArch?'':`<span class="tg r">${F.filter(f=>f.days>=5).length} תקועים 5 ימים ומעלה</span>`}${blInFolder&&!blArch?`<a class="btn" href="${esc(blInFolder)}" target="_blank" rel="noopener" title="לכאן שומרים את הזמנות הסיכום מקומקס כ-PDF">📁 תיקיית ההזמנות</a>`:''}<button type="button" class="btn" id="blA">${blArch?'→ חזרה ללוח':'🗄 ארכיון'}</button></span></div>`;
 if(!blArch){const cnt=k=>F.filter(f=>k==='all'||(k==='t'?f.stage<0:f.stage===+k)).length;h+='<div class="blF" role="group" aria-label="סינון לפי שלב">'+[['all','הכל'],['t','🔧 משימה פתוחה'],...blSt.slice(0,4).map((x,i)=>[String(i),x])].map(([k,l])=>`<button type="button" data-fl="${k}" aria-pressed="${blFl===k}">${esc(l)} (${cnt(k)})</button>`).join('')+'</div>'}
 const V=blArch?F:F.filter(f=>blFl==='all'||(blFl==='t'?f.stage<0:f.stage===+blFl));
-if(blSel&&!F.some(f=>f.key===blSel))blSel=null;
-h+='<div class="blWrap"><div class="blList">'+(V.map(f=>`<button type="button" class="blJ${f.late?' late':''}${blSel===f.key?' on':''}" data-bl="${esc(f.key)}"><span class="age${f.late?' late':''}">${f.bills.length?(f.days?f.days+' ימים':'היום'):esc(f.tasks[0].t.status)}</span><b>${esc(f.customer)}</b><span class="m">מתקן ${esc(f.uno||'?')}${f.bills.length?' · '+f.bills.length+(f.bills.length>1?' כרטיסים':' כרטיס'):''}</span><span><span class="tg ${f.stage<0?'o':'g'}">${esc(blArch?'חזר פנימה':stName(f))}</span>${f.noOrd&&!blArch?'<span class="tg r">אין הזמנה</span>':''}${f.bad&&!blArch?'<span class="tg r">✕ לא תואם</span>':''}</span></button>`).join('')||'<p class="small">'+(blArch?'עוד אין תיקים שחזרו פנימה.':'אין כרגע תיקים בחוץ. תיק יוצא לבד כשנפתחת משימה על המתקן, ועובר לשלבי החיוב כשנשלח כרטיס.')+'</p>')+'</div>';
-const f=F.find(x=>x.key===blSel);let b=null;
-if(!f)h+='<div class="blEmpty">בחרו תיק מהרשימה כדי לראות את השלב שלו, מה שעוד לא תויק (כרטיס מול הזמנה) ואת התיק המלא.</div>';
+if(blSel&&!blSel.startsWith('IN:')&&!F.some(f=>f.key===blSel))blSel=null;
+if(blSel&&blSel.startsWith('IN:')&&!blIn.some(x=>'IN:'+x.id===blSel))blSel=null;
+h+='<div class="blWrap"><div class="blList">'+(!blArch&&blIn.length?'<p class="small" style="margin:4px 2px 0;font-weight:700">🧾 הזמנות שנשמרו ומחכות לשיוך ('+blIn.length+')</p>'+blIn.map(x=>{const P=blInP[x.id]&&blInP[x.id].P;return `<button type="button" class="blJ late${blSel==='IN:'+x.id?' on':''}" data-bl="IN:${esc(x.id)}"><span class="age late">לשיוך</span><b>הזמנה ${esc(P&&P.orderNo||'')}</b><span class="m">${esc(fmtD(String(x.date).slice(0,10)))}${P&&P.project?' · '+esc(P.project):''}${blInBusy&&!P?' · קורא…':''}</span></button>`}).join('')+'<p class="small" style="margin:6px 2px 0;font-weight:700">📂 תיקים</p>':'')+(V.map(f=>`<button type="button" class="blJ${f.late?' late':''}${blSel===f.key?' on':''}" data-bl="${esc(f.key)}"><span class="age${f.late?' late':''}">${f.bills.length?(f.days?f.days+' ימים':'היום'):esc(f.tasks[0].t.status)}</span><b>${esc(f.customer)}</b><span class="m">מתקן ${esc(f.uno||'?')}${f.bills.length?' · '+f.bills.length+(f.bills.length>1?' כרטיסים':' כרטיס'):''}</span><span><span class="tg ${f.stage<0?'o':'g'}">${esc(blArch?'חזר פנימה':stName(f))}</span>${f.noOrd&&!blArch?'<span class="tg r">אין הזמנה</span>':''}${f.bad&&!blArch?'<span class="tg r">✕ לא תואם</span>':''}</span></button>`).join('')||'<p class="small">'+(blArch?'עוד אין תיקים שחזרו פנימה.':'אין כרגע תיקים בחוץ. תיק יוצא לבד כשנפתחת משימה על המתקן, ועובר לשלבי החיוב כשנשלח כרטיס.')+'</p>')+'</div>';
+const f=F.find(x=>x.key===blSel);let b=null;const ix=blSel&&blSel.startsWith('IN:')?blIn.find(x=>'IN:'+x.id===blSel):null;
+if(ix)h+=inDetail(ix);else if(!f)h+='<div class="blEmpty">בחרו תיק מהרשימה כדי לראות את השלב שלו, מה שעוד לא תויק (כרטיס מול הזמנה) ואת התיק המלא.</div>';
 else{if(!f.bills.some(x=>x.id===blCard))blCard=f.bills[0]?f.bills[0].id:null;b=f.bills.find(x=>x.id===blCard);
 h+=`<section class="blD" id="blD"><div class="fbar" style="justify-content:space-between"><h3 style="margin:0">🗂 ${esc(f.customer)} · מתקן ${esc(f.uno||'?')}</h3><button type="button" class="btn" id="blX">✕ סגירה</button></div>`;
 f.tasks.forEach(x=>{h+=`<p style="margin:0"><span class="tg o">🔧 משימה ${esc(x.t.status)}</span> ${x.t.date?esc(fmtD(x.t.date)):''}${x.t.techs?' · '+esc(x.t.techs):''}${x.t.order?' · הזמנה '+esc(x.t.order):' <span class="tg r">אין הזמנה</span>'}<br><span class="small">${esc(x.t.desc)}</span></p>`});
@@ -900,7 +924,7 @@ $('#blA').onclick=()=>{blArch=!blArch;blSel=null;blLoad()};
 L.querySelectorAll('[data-fl]').forEach(x=>x.onclick=()=>{blFl=x.dataset.fl;blRender()});
 L.querySelectorAll('[data-bl]').forEach(x=>x.onclick=()=>{blSel=blSel===x.dataset.bl?null:x.dataset.bl;blCard=null;blRender();if(blSel&&innerWidth<900)$('#blD').scrollIntoView({behavior:'smooth',block:'start'})});
 L.querySelectorAll('[data-bc]').forEach(x=>x.onclick=()=>{blCard=x.dataset.bc;blRender()});
-if(f){$('#blX').onclick=()=>{blSel=null;blRender()};if(b)blWire(b);uvLoad(f.uno,'#uvBox',f.customer)}}
+if(ix)inWire(ix);if(f){$('#blX').onclick=()=>{blSel=null;blRender()};if(b)blWire(b);uvLoad(f.uno,'#uvBox',f.customer)}}
 function blDetail(b){const ck=blCheck(b);const c=b.c;
 return `<div class="blSt" aria-label="שלב החיוב של כרטיס ${esc(b.card)}">${blSt.map((s,i)=>`<span class="${i<b.stage?'d':i===b.stage?'c':''}">${i<b.stage?'✓ ':''}${esc(s)}</span>`).join('')}</div>
 <div class="blDocs"><div class="blDoc"><div class="fbar" style="justify-content:space-between"><b>📄 כרטיס שירות ${esc(b.card)}</b><button type="button" class="btn" id="blCd">⬇ הורדה</button></div><iframe id="blCf" title="כרטיס שירות"></iframe></div>
