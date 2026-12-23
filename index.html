@@ -572,7 +572,7 @@ const card=await drawCard(o),pp=await drawPhotoPages(o,photos);let pdf=await mak
 cur={o,pdf,name:`כרטיס שרות ${o.no||''} - ${o.customer} - מתקן ${o.uno}.pdf`.replace(/[\\/:*?"<>|]/g,' ')};
 $('#prev').src=card.toDataURL('image/jpeg',.7);
 if(API){b.textContent='שולח למשרד…';const slim={...o};delete slim.sigC;delete slim.sigT;const r=await api('upload',{card:slim,pdf:await b64(pdf)});
-cur.url=r.url;srvMsg='נשמר בתיק המתקן'+(r.mailed&&r.mailed.includes('office')?' ונשלח במייל למשרד':'')+'. '+(o.remote?'הכרטיס ממתין לחתימת הלקוח: שלחו לו את הקישור בווצאפ. ':'');ls.set(K.draft,null)}
+cur.url=r.url;srvMsg='נשמר בתיק המתקן'+(r.mailed&&r.mailed.includes('office')?' ונשלח במייל למשרד':'')+'. '+(r.bonus&&r.bonus.length?'💰 דווח לך בונוס אוטומטי על: '+r.bonus.join(', ')+' (ממתין לאישור המנהל, אין צורך לדווח שוב). ':'')+(o.remote?'הכרטיס ממתין לחתימת הלקוח: שלחו לו את הקישור בווצאפ. ':'');ls.set(K.draft,null)}
 else{const h=ls.get(K.hist,[]);const rec={...o,photos:photos.length,at:Date.now()};delete rec.sigC;delete rec.sigT;const i=h.findIndex(r=>r.no&&r.no===o.no);if(i>=0)h[i]=rec;else h.unshift(rec);ls.set(K.hist,h.slice(0,300));
 if(/^\d+$/.test(o.no)&&+o.no>=+(settings.next||1)){settings.next=String(+o.no+1);ls.set(K.set,settings)}}
 const sum=`כרטיס שרות מס' ${o.no}\nלקוח: ${o.customer}${o.site?' · '+o.site:''}\nמתקן: ${o.uno}${o.utype?' ('+o.utype+')':''}\nתאריך: ${fmtD(o.date)} · טכנאים: ${o.techs}\nשעות: ${hrsTxt()||'—'}\nעבודה: ${o.desc}${o.quote?'\n*נדרשת הצעת מחיר / המשך עבודה*':''}`;
