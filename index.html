@@ -194,7 +194,7 @@ main#vTasks.wide{max-width:1500px}main.emb{max-width:1500px;padding:8px 8px 0;ga
 </div>
 <div style="display:grid;gap:6px"><span class="small" style="font-weight:700">חומרים וחלקים אחרים</span>
 <div class="parts" id="parts"></div>
-<button type="button" class="btn" id="addPart">+ הוספת חלק</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pPick" aria-label="בחירת חלק מהרשימה" style="flex:1 1 220px"><option value="">בחירת חלק מהרשימה…</option></select><button type="button" class="btn" id="addPart">+ חלק אחר (הקלדה)</button></div>
 <p class="small" id="ptot">כמות ומחיר ליחידה. המחירים לא כוללים מע"מ ועבודה.</p></div>
 </section>
 
@@ -419,6 +419,7 @@ const money=x=>'₪'+(Math.round(x*100)/100).toLocaleString('he-IL');
 const partsSum=ps=>ps.reduce((t,p)=>t+num(p.p)*(p.q?num(p.q):1),0);
 function ptot(){const s=partsSum(getParts());$('#ptot').textContent=(s?'סה"כ חלקים: '+money(s)+'. ':'כמות ומחיר ליחידה. ')+'המחירים לא כוללים מע"מ ועבודה.'}
 $('#addPart').onclick=()=>{addPart();$('#parts .part:last-child input').focus()};
+$('#pPick').onchange=e=>{const v=e.target.value;if(!v)return;addPart(v);e.target.value='';save();$('#parts .part:last-child input:nth-child(2)').focus()};
 const getParts=()=>[...document.querySelectorAll('#parts .part')].map(p=>{const[a,b,c]=p.querySelectorAll('input');return{n:a.value.trim(),q:b.value.trim(),p:c.value.trim()}}).filter(p=>p.n);
 
 /* signature pads */
@@ -627,7 +628,7 @@ $('#taskUnlink').onclick=()=>{if(!confirm('לנתק את הכרטיס מהמשי
 $('#tkFree').onclick=()=>{const d=data();if((d.desc||d.customer)&&!confirm('יש כרטיס פתוח שלא נשלח. לפתוח כרטיס חדש? הכרטיס הפתוח יימחק.'))return;blank();save();view('New')};
 $('#whoOut').onclick=()=>$('#sOut').onclick();
 function startSrv(){setTimeout(inPending,0);if(me&&me.manager)api('inbList',{mode:'open'}).then(r=>inBadge(r.open)).catch(()=>{});pushState();$('#tTasks').hidden=false;$('#tInv').hidden=!me.manager;$('#tBon').hidden=!!me.manager;$('#tSet').hidden=true;$('#whoBox').hidden=false;$('#whoName').textContent=me.name;taskShow();$('#tkMgr').hidden=!me.manager;$('#vTasks').classList.toggle('wide',!!me.manager);if(me.manager){$('#tkQ').placeholder='חיפוש בלוח: לקוח, סניף, מתקן, טכנאי, תיאור';$('#tkQ').setAttribute('aria-label','חיפוש בלוח');$('#fSt').before($('#tkQ'));$('#tkQL').hidden=true;$('#tkFree').hidden=true}$('#tkQL').firstChild.textContent=me.manager?'חיפוש בלוח: לקוח, סניף, מתקן, טכנאי, תיאור':'חיפוש לפי לקוח, מתקן, כתובת או טכנאי';{let lv='';try{lv=sessionStorage.getItem('pv')||''}catch(e){}const dr=ls.get(K.draft,null);view(['Tasks','New','Hist','Set','Inv','Bon'].includes(lv)&&(lv!=='Inv'||me.manager)?lv:(!me.manager&&dr&&(dr.customer||dr.desc)?'New':'Tasks'))}if(!f.techs.value)f.techs.value=me.name;$('#finish').textContent='סיום ושליחה';
-api('parts').then(ps=>{const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
+api('parts').then(ps=>{const P=$('#pPick'),top=ps.filter(p=>p.c>0).sort((a,b)=>b.c-a.c).slice(0,12),all=ps.slice().sort((a,b)=>a.n.localeCompare(b.n,'he'));const og=(l,xs)=>{if(!xs.length)return;const g=document.createElement('optgroup');g.label=l;xs.forEach(p=>{const o=document.createElement('option');o.value=p.n;o.textContent=p.n;g.append(o)});P.append(g)};og('בשימוש תדיר',top);og('כל הפריטים',all);const dl=document.createElement('datalist');dl.id='plist';ps.forEach(p=>{const o=document.createElement('option');o.value=p.n;dl.append(o)});document.body.append(dl);document.querySelectorAll('#parts .part input:first-child').forEach(i=>i.setAttribute('list','plist'))}).catch(()=>{})}
 new MutationObserver(()=>{if($('#plist'))document.querySelectorAll('#parts .part input:first-child:not([list])').forEach(i=>i.setAttribute('list','plist'))}).observe($('#parts'),{childList:true});
 f.uno.addEventListener('change',async()=>{if(!API||!me)return;const box=$('#uInfo');const v=f.uno.value.trim();if(!v){box.hidden=true;return}
 try{const u=await api('unit',{uno:v});if(!u)return;if(u.found){[['customer','customer'],['site','site'],['utype','utype'],['gas','gas']].forEach(([k,n])=>{if(!f[n].value&&u[k]){if(f[n].tagName==='SELECT')selSet(f[n],u[k]);else f[n].value=u[k]}});save()}
