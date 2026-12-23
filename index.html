@@ -413,7 +413,7 @@ async function api(action,body={}){const r=await fetch(API,{method:'POST',body:J
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 /* parts */
-function addPart(n='',q='',pr=''){const d=document.createElement('div');d.className='part';d.innerHTML=`<input aria-label="שם החלק" placeholder="שם החלק"><input aria-label="כמות" placeholder="כמות" inputmode="decimal"><input aria-label="מחיר ליחידה בשקלים" placeholder="₪ ליח'" inputmode="decimal"><button type="button" class="x" aria-label="הסרת חלק">×</button>`;const[a,b,c]=d.querySelectorAll('input');a.value=n;b.value=q;c.value=pr;d.querySelector('button').onclick=()=>{d.remove();save();ptot()};$('#parts').append(d)}
+function addPart(n='',q='',pr=''){const d=document.createElement('div');d.className='part';d.innerHTML=`<input aria-label="שם החלק" placeholder="חיפוש חלק או הקלדה חופשית" list="plist"><input aria-label="כמות" placeholder="כמות" inputmode="decimal"><input aria-label="מחיר ליחידה בשקלים" placeholder="₪ ליח'" inputmode="decimal"><button type="button" class="x" aria-label="הסרת חלק">×</button>`;const[a,b,c]=d.querySelectorAll('input');a.value=n;b.value=q;c.value=pr;d.querySelector('button').onclick=()=>{d.remove();save();ptot()};$('#parts').append(d)}
 const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?0:x};
 const money=x=>'₪'+(Math.round(x*100)/100).toLocaleString('he-IL');
 const partsSum=ps=>ps.reduce((t,p)=>t+num(p.p)*(p.q?num(p.q):1),0);
