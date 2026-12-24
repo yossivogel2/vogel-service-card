@@ -970,16 +970,18 @@ X.querySelectorAll('[data-ffa]').forEach(b=>b.onclick=async()=>{busy(b,'מתיי
 // קריאת הזמנת לקוח מקומקס (PDF): מספר הזמנה, כ.ש., פרויקט, שורות ושעות עבודה. pdf.js נטען רק כשצריך
 /* קליטה ישירה: PDFCreator שומר לתיקייה במחשב המשרד, האפליקציה (פתוחה בכרום) רואה קובץ חדש תוך שנייה-שתיים,
    מצלמת את עמוד 1 ושולחת לשרת לקריאה, שינוי שם ותיוק. אחרי שליחה מוצלחת הקובץ נשאר בתיקייה בדיוק כמו שהיה. לתיקיית ההדפסה יש לאפליקציה הרשאת צפייה בלבד. מה שכבר נקלט נזכר בדפדפן, כדי לא לקלוט פעמיים */
-const fsQ=[],fsRecent=[];let fsDir=null,fsQDir=null,fsBase=false,fsSeenLoad=[],fsW=null,fsBusy=false,fsSeen={},fsLast='';
+const fsQ=[],fsRecent=[];let fsDir=null,fsQDir=null,fsBase=false,fsSeenLoad=[],fsW=null,fsBusy=false,fsSeen={},fsLast='',fsQOk=false;
 function fsDb(){return new Promise((ok,no)=>{const r=indexedDB.open('vogel-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function fsGet(k){const db=await fsDb();return new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}
 async function fsPut(k,v){const db=await fsDb();return new Promise(ok=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ok()})}
 function fsChip(st,txt,tip){let c=$('#fsChip');if(!c){c=document.createElement('button');c.type='button';c.id='fsChip';c.className='fsChip';c.onclick=fsClick;document.body.append(c)}c.dataset.st=st;c.textContent=txt;c.title=tip||txt}
 async function fsInit(){if(!me||!me.manager||!window.showDirectoryPicker||matchMedia('(pointer:coarse)').matches)return;
 const h=await fsGet('dir').catch(()=>null);if(!h){fsChip('off','⚡ חיבור תיקיית ההדפסה','בוחרים פעם אחת את התיקייה שאליה PDFCreator שומר (הרשאת צפייה בלבד), והמסמכים נקלטים מיד');return}
-fsDir=h;fsQDir=await fsGet('qdir').catch(()=>null)||null;fsSeenLoad=await fsGet('seen').catch(()=>null)||[];fsSeenLoad.forEach(k=>fsSeen[k]=1);if(await h.queryPermission({mode:'read'})==='granted')fsStart();else fsChip('ask','▶ הפעלת קליטה מהמחשב ('+h.name+')')}
+fsDir=h;fsQDir=await fsGet('qdir').catch(()=>null)||null;if(fsQDir)fsQOk=await fsQDir.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted';fsSeenLoad=await fsGet('seen').catch(()=>null)||[];fsSeenLoad.forEach(k=>fsSeen[k]=1);if(await h.queryPermission({mode:'read'})==='granted')fsStart();else fsChip('ask','▶ הפעלת קליטה מהמחשב ('+h.name+')')}
 async function fsClick(){const c=$('#fsChip');try{
-if(c.dataset.st==='ask'){if(await fsDir.requestPermission({mode:'read'})==='granted')fsStart();return}
+if(c.dataset.st==='ask'){if(await fsDir.requestPermission({mode:'read'})==='granted'){if(fsQDir&&!fsQOk)fsQOk=await fsQDir.requestPermission({mode:'readwrite'}).catch(()=>'')==='granted';fsStart()}return}
+if(c.dataset.st==='qask'){fsQOk=await fsQDir.requestPermission({mode:'readwrite'})==='granted';fsOn();return}
+if(c.dataset.st==='q'){const h=await window.showDirectoryPicker({id:'vogelQuotes',mode:'readwrite'});if(fsDir&&await h.isSameEntry(fsDir)){alert('זו תיקיית ההדפסה. בחרו את התיקייה החדשה "הצעות מחיר".');return}await fsPut('qdir',h);fsQDir=h;fsQOk=true;fsOn();return}
 if(c.dataset.st==='busy')return;
 if(c.dataset.st==='on'){fsPanel(!$('#fsPan'));return}
 const h=await window.showDirectoryPicker({id:'vogelPrint',mode:'read'});if(fsQDir&&await h.isSameEntry(fsQDir)){alert('זו תיקיית הצעות המחיר. תיקיית ההדפסה צריכה להיות תיקייה נפרדת.');return}await fsPut('dir',h);fsDir=h;fsBase=true;fsStart()}catch(err){if(err.name!=='AbortError')alert(err.message)}}
@@ -987,7 +989,9 @@ const fsWsrc=`let d=null,prev={},t=null,first=true;onmessage=e=>{d=e.data;prev={
 async function tick(){try{const now={};for await(const [n,h] of d.entries()){if(h.kind!=='file'||!/\\.pdf$/i.test(n))continue;const f=await h.getFile();const k=n+'|'+f.size+'|'+f.lastModified;now[n]=k;if(!first&&prev[n]===k&&f.size>0)postMessage({n,f,k})}if(first)postMessage({init:Object.values(now)});first=false;prev=now}catch(e){postMessage({err:String(e&&e.message||e)})}t=setTimeout(tick,1500)}`;
 function fsStart(){if(!fsW){fsW=new Worker(URL.createObjectURL(new Blob([fsWsrc],{type:'text/javascript'})));
 fsW.onmessage=e=>{const m=e.data;if(m.init){if(fsBase){fsBase=false;m.init.forEach(k=>fsSeen[k]=1);fsMark('')}return}if(m.err){fsChip('err','⚠️ אין גישה לתיקיית ההדפסה. לחצו לחיבור מחדש');return}if(fsSeen[m.k])return;fsSeen[m.k]=2;fsQ.push(m);fsRun()}}
-fsW.postMessage(fsDir);fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}
+fsW.postMessage(fsDir);fsOn()}
+// מצב הכפתור למטה: קודם בוחרים את תיקיית הצעות המחיר (פעם אחת), ואחרי הפעלה מחדש של כרום מאשרים אותה בלחיצה
+function fsOn(){if(!fsQDir)return fsChip('q','📁 בחירת תיקיית הצעות מחיר','בוחרים פעם אחת את התיקייה החדשה "הצעות מחיר". כל הצעה שמודפסת תופיע בה עם השם המלא');if(!fsQOk)return fsChip('qask','▶ הפעלת שמירה לתיקייה '+fsQDir.name);fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}
 const fsB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 // העתק של הצעת המחיר, עם השם המלא, לתיקייה שנבחרה פעם אחת (למשל תיקיית הצעות המחיר בשרת במשרד). את התיקייה הזו לא קולטים
 // מה שכבר נקלט (שם|גודל|זמן שינוי) נשמר בדפדפן, כך שגם אחרי הפעלה מחדש לא קולטים פעמיים. בשרת יש בדיקה נוספת לפי תוכן הקובץ
@@ -1025,8 +1029,8 @@ P.onclick=async e=>{const b=e.target.closest('button,a');if(!b)return;if(b.tagNa
 if(b.dataset.fx){fsPanel(false);return}
 if(b.dataset.fset){fsSet=!fsSet;fsPanel(true,true);return}
 if(b.dataset.fs||b.dataset.fm||b.dataset.fo){b.style.opacity=.5;const f=await fsFileOf(b.dataset.fs||b.dataset.fm||b.dataset.fo);b.style.opacity='';if(b.dataset.fs)return fsShare(f);if(b.dataset.fm)return fsMail(f);window.open(URL.createObjectURL(f),'_blank');return}
-if(b.dataset.fqo){fsQDir=null;await fsPut('qdir',null);fsPanel(true,true);return}
-if(b.dataset.fqd){const h=await window.showDirectoryPicker({id:'vogelQuotes',mode:'readwrite'});if(fsDir&&await h.isSameEntry(fsDir)){alert('זו תיקיית ההדפסה. בחרו תיקייה אחרת.');return}await fsPut('qdir',h);fsQDir=h;fsPanel(true,true);return}
+if(b.dataset.fqo){fsQDir=null;fsQOk=false;await fsPut('qdir',null);fsPanel(true,true);return}
+if(b.dataset.fqd){const h=await window.showDirectoryPicker({id:'vogelQuotes',mode:'readwrite'});if(fsDir&&await h.isSameEntry(fsDir)){alert('זו תיקיית ההדפסה. בחרו תיקייה אחרת.');return}await fsPut('qdir',h);fsQDir=h;fsQOk=true;fsPanel(true,true);fsOn();return}
 if(b.dataset.fpd){const h=await window.showDirectoryPicker({id:'vogelPrint',mode:'read'});if(fsQDir&&await h.isSameEntry(fsQDir)){alert('זו תיקיית העותק הנוסף. תיקיית ההדפסה צריכה להיות תיקייה נפרדת.');return}await fsPut('dir',h);fsDir=h;fsBase=true;fsStart();fsPanel(true,true)}
 }catch(err){b.style.opacity='';if(err.name!=='AbortError')alert(err.message)}}}
 async function fsPng(buf){const lib=await pdfjs();const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;const pg=await doc.getPage(1);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:2400/Math.max(v0.width,v0.height)});
@@ -1034,12 +1038,15 @@ const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=M
 const b=await new Promise(r=>c.toBlob(r,'image/png'));return fsB64(await b.arrayBuffer())}
 async function fsRun(){if(fsBusy)return;fsBusy=true;try{while(fsQ.length){const m=fsQ.shift();fsChip('busy','⏳ קורא את '+m.n+'…');
 try{const buf=await m.f.arrayBuffer();let png='';try{png=await fsPng(buf.slice(0))}catch(e){console.warn(e)}
-const r=await api('inordUpload',{name:m.n,pdf:fsB64(buf),png});fsMark(m.k);
-fsLast=String(r.name||m.n).replace(/\.pdf$/i,'')+(r.status&&r.status!=='ממתין'?' ✓ '+r.status:'');
+// קודם רק השם, ומיד עותק עם השם המלא בתיקיית הצעות המחיר. התיוק בדרייב אחרי זה
+let nr=null,ms=0,done=false;if(png&&fsQDir&&fsQOk){try{nr=await api('docName',{png})}catch(e){console.warn(e)}}
+if(nr&&nr.name&&nr.type==='הצעת מחיר'){const it0={f:new File([buf],nr.name,{type:'application/pdf'}),copy:''};await fsCopy(it0);if(it0.copy==='ok'){done=true;ms=Date.now()-m.f.lastModified;fsChip('busy','✓ '+nr.name.replace(/\.pdf$/i,'')+' בתיקייה ('+Math.round(ms/1000)+' שנ׳) · שומר גם בדרייב…')}}
+const r=await api('inordUpload',{name:m.n,pdf:fsB64(buf),png:nr&&nr.text?'':png,text:nr&&nr.text||'',ms});fsMark(m.k);
+fsLast=String(r.name||m.n).replace(/\.pdf$/i,'')+(ms?' · בתיקייה תוך '+Math.round(ms/1000)+' שנ׳':'')+(r.status&&r.status!=='ממתין'?' ✓ '+r.status:'');
 const nf=new File([buf],String(r.name||m.n),{type:'application/pdf'});const it={f:nf,id:r.id||'',type:r.type||'',status:r.status||'',copy:''};fsRecent.unshift(it);fsRecent.length=Math.min(fsRecent.length,6);
-if(/^הצעת מחיר/.test(nf.name)||r.type==='הצעת מחיר')await fsCopy(it);fsPanel(true);if(tkTab==='bill'&&!blSel)blLoad(true)}
+if(done)it.copy='ok';else if(/^הצעת מחיר/.test(nf.name)||r.type==='הצעת מחיר')await fsCopy(it);fsPanel(true);if(tkTab==='bill'&&!blSel)blLoad(true)}
 catch(err){fsChip('err','⚠️ לא נקלט: '+m.n+' ('+err.message+'). מנסה שוב בעוד דקה');await new Promise(r=>setTimeout(r,4000));setTimeout(()=>{delete fsSeen[m.k]},60000)}}}
-finally{fsBusy=false;if(fsW&&$('#fsChip').dataset.st!=='err')fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}}
+finally{fsBusy=false;if(fsW&&$('#fsChip').dataset.st!=='err')fsOn()}}
 let pdfjsP=null;const pdfImgs={};
 // מציג PDF כתמונות של עמודים שלמים, בלי חלון צפייה פנימי וגלילה בתוכו. לחיצה על עמוד פותחת את הקובץ המלא
 async function pdfPages(url){if(pdfImgs[url])return pdfImgs[url];const lib=await pdfjs();const doc=await lib.getDocument({url}).promise;const out=[];
