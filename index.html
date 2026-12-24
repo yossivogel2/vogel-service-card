@@ -1006,8 +1006,8 @@ const fsClean=n=>String(n||'מסמך.pdf').replace(/\s*\(לבדיקה\)/,'');
 async function fsShare(f){const g=new File([f],fsLatin(f.name),{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[g]})){await navigator.share({files:[g]});return}}catch(e){if(e.name==='AbortError')return;console.warn(e)}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fsClean(f.name);a.click();alert('אין כאן חלון שיתוף. הקובץ ירד להורדות, ואפשר לצרף אותו משם.')}
 const b64u=s=>btoa(unescape(encodeURIComponent(s)));
-async function fsMail(f){const nm=fsClean(f.name),title=nm.replace(/\.pdf$/i,'').replace(/\s+-\s+.*$/,'');const data=fsB64(await f.arrayBuffer()).replace(/.{76}/g,'$&\r\n');const B='vogel'+Date.now();
-const eml=['X-Unsent: 1','To: ','Subject: =?UTF-8?B?'+b64u(title)+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+B+'"','','--'+B,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',b64u('שלום,\r\nמצורפת '+title+'.\r\n\r\nבברכה,\r\nפוגל שרות קירור\r\n').replace(/.{76}/g,'$&\r\n'),'--'+B,'Content-Type: application/pdf; name="=?UTF-8?B?'+b64u(nm)+'?="','Content-Disposition: attachment; filename="=?UTF-8?B?'+b64u(nm)+'?="','Content-Transfer-Encoding: base64','',data,'--'+B+'--',''].join('\r\n');
+async function fsMail(f){const nm=fsClean(f.name),title=nm.replace(/\.pdf$/i,'');const data=fsB64(await f.arrayBuffer()).replace(/.{76}/g,'$&\r\n');const B='vogel'+Date.now();
+const eml=['X-Unsent: 1','To: ','Subject: =?UTF-8?B?'+b64u(title)+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+B+'"','','--'+B,'Content-Type: text/plain; charset=UTF-8','','','--'+B,'Content-Type: application/pdf; name="=?UTF-8?B?'+b64u(nm)+'?="','Content-Disposition: attachment; filename="=?UTF-8?B?'+b64u(nm)+'?="','Content-Transfer-Encoding: base64','',data,'--'+B+'--',''].join('\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));a.download=title+'.eml';a.click()}
 // רשימת המסמכים האחרונים: נפתחת מהכפתור למטה משמאל, תמיד אפשר לחזור אליה
 let fsList=[],fsQ2='',fsSet=false;
