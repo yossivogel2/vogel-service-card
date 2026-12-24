@@ -896,15 +896,15 @@ return `<section class="blD" id="blD"><div class="fbar" style="justify-content:s
 ${!d?'<p class="small">קורא את המסמך…</p>':`<div class="inLay"><div class="inInfo"><div class="blChk" style="display:grid;gap:4px"><div><span>מספר ${esc(x.from&&x.from!=='תיקייה'&&x.from.indexOf('לא זוהה')<0?x.from:'מסמך')}</span><span>${esc(P&&P.orderNo||'?')}</span></div><div><span>כרטיס בשורת כ.ש.</span><span class="${P&&P.cards&&P.cards.length?'':'unk'}">${esc(P&&P.cards&&P.cards.length?P.cards.join(', '):'? לא כתוב')}</span></div><div><span>פרויקט</span><span class="${P&&P.project?'':'unk'}">${esc(P&&P.project||'? ריק')}</span></div></div>
 ${/\(לבדיקה\)/.test(String(x.subject))?`<div class="fbar" style="background:#fff4e5;border-radius:8px;padding:6px"><span>⚠️ שם הלקוח נקרא מתמונה ולא נמצא ברשימת הלקוחות מקומקס. בדקו ותקנו:</span><input id="inCn" style="flex:1 1 200px" value="${esc(String(x.subject).split(' - ').slice(1).join(' - ').replace(/\.pdf$/i,'').replace(/\s*\(לבדיקה\)\s*$/,''))}"><button type="button" class="btn blue" id="inCnGo">✓ זה השם</button></div>`:''}
 <p style="margin:0">${m.length>1?'נמצאו כמה תיקים מתאימים. בחרו את הנכון:':m.length?'':'לא מצאתי לבד לאיזה תיק המסמך שייך. בחרו תיק:'}</p>
-<div class="fbar"><select id="inSel" style="flex:1 1 280px"><option value="">לאיזה תיק?</option>${opts.map(b=>`<option value="${esc(b.id)}">${m.includes(b)?'⭐ ':''}${esc(b.customer)} · ${esc(b.uno)} · כרטיס ${esc(b.card)}${b.order?' · הזמנה '+esc(b.order):''}${b.orderFile?' (כבר יש הזמנה)':''}</option>`).join('')}</select><button type="button" class="btn blue" id="inGo">✓ שיוך לתיק</button><button type="button" class="btn" id="inWa">💬 וואטסאפ</button><button type="button" class="btn" id="inShare">📤 שיתוף</button><button type="button" class="btn" id="inDrop" style="color:#b3261e">לא רלוונטי, למחוק</button></div>
+<div class="fbar"><select id="inSel" style="flex:1 1 280px"><option value="">לאיזה תיק?</option>${opts.map(b=>`<option value="${esc(b.id)}">${m.includes(b)?'⭐ ':''}${esc(b.customer)} · ${esc(b.uno)} · כרטיס ${esc(b.card)}${b.order?' · הזמנה '+esc(b.order):''}${b.orderFile?' (כבר יש הזמנה)':''}</option>`).join('')}</select><button type="button" class="btn blue" id="inGo">✓ שיוך לתיק</button><button type="button" class="btn" id="inShare">וואטסאפ</button><button type="button" class="btn" id="inMail">מייל</button><button type="button" class="btn" id="inDrop" style="color:#b3261e">לא רלוונטי, למחוק</button></div>
 <div class="fbar"><span class="small" style="margin:0">או תיוק ישיר${x.from==='הזמנה'?'':' (הצעת מחיר, חשבונית…)'}:</span><input id="inFc" style="flex:1 1 180px" placeholder="לקוח" value="${esc(String(x.subject).split(' - ').slice(1).join(' - ').replace(/\.pdf$/i,'').replace(/\s*\(לבדיקה\)\s*$/,''))}"><input id="inFu" style="flex:0 1 170px" placeholder="מספר מתקן (לא חובה)" value="${esc(String(P&&P.project||'').split(/\s+/)[0])}"><button type="button" class="btn" id="inFt">📁 תיוק</button></div>
 </div><div class="pdfV" id="inF"></div></div>`}</section>`}
 function inWire(x){$('#blX').onclick=()=>{blSel=null;blRender()};const d=blInP[x.id];
 if(!d){inParse(x).then(()=>{if(blSel==='IN:'+x.id)blRender()}).catch(err=>{const D=$('#blD');if(D)cuErr(D,'לא הצלחתי לקרוא את ההזמנה: '+err.message)});return}
 pdfShow('#inF',d.url);
-if($('#inWa'))$('#inWa').onclick=e=>waDoc(x.id,e.currentTarget);
 if($('#inFt'))$('#inFt').onclick=async()=>{const g=$('#inFt'),c=$('#inFc').value.trim(),u=$('#inFu').value.trim();if(!confirm('לתייק '+(u?'בתיק מתקן '+u:'בתיקיית הלקוח')+(c?' של '+c:'')+'?'))return;g.disabled=true;try{await api('inordFileTo',{id:x.id,customer:c,uno:u});blSel=null;blLoad(true,true)}catch(err){alert(err.message);g.disabled=false}};
-if($('#inShare'))$('#inShare').onclick=async()=>{const bl=await (await fetch(d.url)).blob();fsShare(new File([bl],String(x.subject||'מסמך.pdf').replace(/\s*\(לבדיקה\)/,''),{type:'application/pdf'}))};
+const inF2=async()=>new File([await (await fetch(d.url)).blob()],String(x.subject||'מסמך.pdf'),{type:'application/pdf'});
+if($('#inShare'))$('#inShare').onclick=async()=>fsShare(await inF2());if($('#inMail'))$('#inMail').onclick=async()=>fsMail(await inF2());
 if($('#inCnGo'))$('#inCnGo').onclick=async()=>{const g=$('#inCnGo');g.disabled=true;try{const r=await api('inordCust',{id:x.id,name:$('#inCn').value});x.subject=r.name;blRender()}catch(err){alert(err.message);g.disabled=false}};
 $('#inGo').onclick=async()=>{const v=$('#inSel').value;if(!v){alert('בחרו תיק');return}const g=$('#inGo');g.disabled=true;g.textContent='משייך…';try{await api('inordAssign',{id:x.id,billId:v,parsed:d.P||{}});blSel=null;await blLoad()}catch(err){alert('לא שויך: '+err.message);g.disabled=false;g.textContent='✓ שיוך לתיק'}};
 $('#inDrop').onclick=async()=>{if(!confirm('למחוק את ההזמנה הזו מהרשימה? הקובץ יעבור לפח של הדרייב.'))return;try{await api('inordDrop',{id:x.id});blSel=null;await blLoad()}catch(err){alert(err.message)}}}
@@ -987,7 +987,7 @@ const fsWsrc=`let d=null,prev={},t=null,first=true;onmessage=e=>{d=e.data;prev={
 async function tick(){try{const now={};for await(const [n,h] of d.entries()){if(h.kind!=='file'||!/\\.pdf$/i.test(n))continue;const f=await h.getFile();const k=n+'|'+f.size+'|'+f.lastModified;now[n]=k;if(!first&&prev[n]===k&&f.size>0)postMessage({n,f,k})}if(first)postMessage({init:Object.values(now)});first=false;prev=now}catch(e){postMessage({err:String(e&&e.message||e)})}t=setTimeout(tick,1500)}`;
 function fsStart(){if(!fsW){fsW=new Worker(URL.createObjectURL(new Blob([fsWsrc],{type:'text/javascript'})));
 fsW.onmessage=e=>{const m=e.data;if(m.init){if(fsBase){fsBase=false;m.init.forEach(k=>fsSeen[k]=1);fsMark('')}return}if(m.err){fsChip('err','⚠️ אין גישה לתיקיית ההדפסה. לחצו לחיבור מחדש');return}if(fsSeen[m.k])return;fsSeen[m.k]=2;fsQ.push(m);fsRun()}}
-fsW.postMessage(fsDir);fsChip('on','⚡ קליטה מהמחשב פעילה'+(fsLast?' · אחרון: '+fsLast:''),'תיקייה: '+fsDir.name)}
+fsW.postMessage(fsDir);fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}
 const fsB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 // העתק של הצעת המחיר, עם השם המלא, לתיקייה שנבחרה פעם אחת (למשל תיקיית הצעות המחיר בשרת במשרד). את התיקייה הזו לא קולטים
 // מה שכבר נקלט (שם|גודל|זמן שינוי) נשמר בדפדפן, כך שגם אחרי הפעלה מחדש לא קולטים פעמיים. בשרת יש בדיקה נוספת לפי תוכן הקובץ
@@ -996,30 +996,39 @@ async function fsFree(dir,name){let nm=name,i=2;while(true){try{await dir.getFil
 async function fsCopy(it){if(!fsQDir){it.copy='';return}try{if(await fsQDir.queryPermission({mode:'readwrite'})!=='granted'){it.copy='wait';return}
 const nm=await fsFree(fsQDir,it.f.name);const h=await fsQDir.getFileHandle(nm,{create:true});const w=await h.createWritable();await w.write(it.f);await w.close();it.copy='ok'}catch(e){console.warn(e);it.copy='err'}}
 // וואטסאפ ווב: פותח את הצ'אט של הלקוח עם הודעה מוכנה וקישור אישי למסמך הזה בלבד. את "שלח" לוחצים בוואטסאפ
-async function waDoc(id,btn){if(btn)btn.disabled=true;try{const r=await api('docLink',{id});
-let ph=prompt('מספר הוואטסאפ של הלקוח:',r.phone||'');if(ph===null)return;ph=ph.replace(/\D/g,'');if(/^0\d{8,9}$/.test(ph))ph='972'+ph.slice(1);if(!/^972\d{8,9}$/.test(ph)){alert('מספר לא תקין');return}
-const nm=String(r.name||'').replace(/\.pdf$/i,'').replace(/\s*\(לבדיקה\)/,'').replace(/\s+-\s+.*$/,'');
-const link=new URL('doc.html?t='+r.token,location.href.split('?')[0].replace(/[^/]*$/,'')).href;
-window.open('https://web.whatsapp.com/send?phone='+ph+'&text='+encodeURIComponent('שלום, מצורפת '+nm+' מפוגל שרות קירור:\n'+link),'vogelWa')}
-catch(err){alert(err.message)}finally{if(btn)btn.disabled=false}}
-async function fsShare(f){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name.replace(/\.pdf$/i,'')});return}}catch(e){if(e.name==='AbortError')return;console.warn(e)}
-const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();alert('בדפדפן הזה אין חלון שיתוף. הקובץ ירד להורדות, ואפשר לצרף אותו משם.')}
-function fsPanel(open){let P=$('#fsPan');if(!open){if(P)P.remove();return}if(!P){P=document.createElement('div');P.id='fsPan';P.className='fsPan';P.setAttribute('role','dialog');P.setAttribute('aria-label','מסמכים שנקלטו');document.body.append(P)}
-const cp=it=>it.copy==='ok'?'<span class="small" style="margin:0">✓ הועתק לתיקייה</span>':it.copy==='wait'?'<button type="button" class="btn" data-fq="1">▶ אישור גישה לתיקייה והעתקה</button>':it.copy==='err'?'<span class="small err" style="margin:0">ההעתקה לתיקייה נכשלה</span>':'';
-P.innerHTML=`<div class="fbar" style="justify-content:space-between"><b>⚡ מסמכים שנקלטו עכשיו</b><button type="button" class="btn" data-fx="1">✕</button></div>
-${fsRecent.length?fsRecent.map((it,i)=>`<div class="it"><b>${esc(it.f.name.replace(/\.pdf$/i,''))}${it.status&&it.status!=='ממתין'?' <span class="small" style="margin:0">· '+esc(it.status)+'</span>':''}</b>${it.id?`<button type="button" class="btn blue" data-fw="${i}">💬 וואטסאפ</button>`:''}<button type="button" class="btn" data-fs="${i}">📤 שיתוף</button><button type="button" class="btn" data-fo="${i}">פתיחה</button>${cp(it)}</div>`).join(''):'<p class="small" style="margin:0">עוד לא נקלטו מסמכים מאז שהאפליקציה נפתחה.</p>'}
-<div class="it"><span class="small" style="margin:0;flex:1 1 220px">📁 עותק נוסף של הצעות מחיר (לא חובה): <b>${fsQDir?esc(fsQDir.name):'כבוי'}</b></span><button type="button" class="btn" data-fqd="1">${fsQDir?'החלפה':'הפעלה'}</button>${fsQDir?'<button type="button" class="btn" data-fqo="1">כיבוי</button>':''}</div>
-<div class="it"><span class="small" style="margin:0;flex:1 1 220px">🖨 תיקיית ההדפסה: <b>${fsDir?esc(fsDir.name):''}</b></span><button type="button" class="btn" data-fpd="1">החלפה</button></div>`;
-P.onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{
+// שליחה ללקוח. וואטסאפ: הקובץ עובר לאפליקציית וואטסאפ במחשב עם שם באנגלית (שם בעברית מגיע שם כג'יבריש). מייל: טיוטה עם ה-PDF מצורף, נפתחת בתוכנת המייל
+const fsLatin=n=>{const no=(String(n).match(/\d{6,8}/)||[''])[0];const t=/^הצעת מחיר/.test(n)?'Quote':/^הזמנה/.test(n)?'Order':/^חשבונית/.test(n)?'Invoice':/^קבלה/.test(n)?'Receipt':/^תעודת משלוח/.test(n)?'Delivery-note':'Document';return 'Vogel-'+t+(no?'-'+no:'')+'.pdf'};
+const fsClean=n=>String(n||'מסמך.pdf').replace(/\s*\(לבדיקה\)/,'');
+async function fsShare(f){const g=new File([f],fsLatin(f.name),{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[g]})){await navigator.share({files:[g]});return}}catch(e){if(e.name==='AbortError')return;console.warn(e)}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=fsClean(f.name);a.click();alert('אין כאן חלון שיתוף. הקובץ ירד להורדות, ואפשר לצרף אותו משם.')}
+const b64u=s=>btoa(unescape(encodeURIComponent(s)));
+async function fsMail(f){const nm=fsClean(f.name),title=nm.replace(/\.pdf$/i,'').replace(/\s+-\s+.*$/,'');const data=fsB64(await f.arrayBuffer()).replace(/.{76}/g,'$&\r\n');const B='vogel'+Date.now();
+const eml=['X-Unsent: 1','To: ','Subject: =?UTF-8?B?'+b64u(title)+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+B+'"','','--'+B,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',b64u('שלום,\r\nמצורפת '+title+'.\r\n\r\nבברכה,\r\nפוגל שרות קירור\r\n').replace(/.{76}/g,'$&\r\n'),'--'+B,'Content-Type: application/pdf; name="=?UTF-8?B?'+b64u(nm)+'?="','Content-Disposition: attachment; filename="=?UTF-8?B?'+b64u(nm)+'?="','Content-Transfer-Encoding: base64','',data,'--'+B+'--',''].join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'}));a.download=title+'.eml';a.click()}
+// רשימת המסמכים האחרונים: נפתחת מהכפתור למטה משמאל, תמיד אפשר לחזור אליה
+let fsList=[],fsQ2='',fsSet=false;
+async function fsFileOf(id){const it=fsRecent.find(x=>x.id===id),nm=(fsList.find(x=>x.id===id)||{}).name;if(it)return nm?new File([it.f],nm,{type:'application/pdf'}):it.f;const r=await api('docFile',{id});const s=atob(r.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new File([u],r.name,{type:'application/pdf'})}
+async function fsLoadList(){try{fsList=await api('docRecent',{q:fsQ2});if($('#fsPan'))fsPanel(true,true)}catch(e){console.warn(e)}}
+function fsPanel(open,keep){let P=$('#fsPan');if(!open){if(P)P.remove();return}if(!P){P=document.createElement('div');P.id='fsPan';P.className='fsPan';P.setAttribute('role','dialog');P.setAttribute('aria-label','מסמכים');document.body.append(P)}
+if(!keep)fsLoadList();
+const where=d=>d.where||(d.status==='ממתין'?'מחכה לתיוק בלוח':/^תויק ללקוח/.test(d.status||'')?'בתיקיית הלקוח':/^תויק/.test(d.status||'')?'תויק':d.status||'');
+const rows=fsList.length||fsQ2?fsList:fsRecent.map(it=>({id:it.id,name:it.f.name,status:it.status,where:'',date:''}));
+const fq=document.activeElement&&document.activeElement.id==='fsQ';
+P.innerHTML=`<div class="fbar" style="justify-content:space-between"><b>📄 מסמכים אחרונים</b><button type="button" class="btn" data-fx="1" aria-label="סגירה">✕</button></div>
+<input id="fsQ" type="search" placeholder="חיפוש לפי לקוח או מספר" value="${esc(fsQ2)}">
+${rows.length?rows.map(d=>`<div class="it"><b><a href="#" data-fo="${esc(d.id)}">${esc(fsClean(d.name).replace(/\.pdf$/i,''))}</a><br><span class="small" style="margin:0;font-weight:400">${esc(where(d))}${d.date?' · '+esc(fmtD(String(d.date).slice(0,10))):''}</span></b><button type="button" class="btn blue" data-fs="${esc(d.id)}">וואטסאפ</button><button type="button" class="btn" data-fm="${esc(d.id)}">מייל</button></div>`).join(''):'<p class="small" style="margin:0">אין מסמכים להצגה.</p>'}
+<div class="it"><a href="#" class="small" data-fset="1">⚙ הגדרות</a></div>
+${fsSet?`<div class="it"><span class="small" style="margin:0;flex:1 1 220px">🖨 תיקיית ההדפסה (צפייה בלבד): <b>${fsDir?esc(fsDir.name):''}</b></span><button type="button" class="btn" data-fpd="1">החלפה</button></div>
+<div class="it"><span class="small" style="margin:0;flex:1 1 220px">📁 עותק נוסף של הצעות מחיר בתיקייה אחרת (לא חובה): <b>${fsQDir?esc(fsQDir.name):'כבוי'}</b></span><button type="button" class="btn" data-fqd="1">${fsQDir?'החלפה':'הפעלה'}</button>${fsQDir?'<button type="button" class="btn" data-fqo="1">כיבוי</button>':''}</div>`:''}`;
+const qi=$('#fsQ');qi.oninput=()=>{fsQ2=qi.value;clearTimeout(fsPanel.t);fsPanel.t=setTimeout(fsLoadList,400)};if(fq){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}
+P.onclick=async e=>{const b=e.target.closest('button,a');if(!b)return;if(b.tagName==='A')e.preventDefault();try{
 if(b.dataset.fx){fsPanel(false);return}
-if(b.dataset.fs)return fsShare(fsRecent[+b.dataset.fs].f);
-if(b.dataset.fw)return waDoc(fsRecent[+b.dataset.fw].id,b);
-if(b.dataset.fo){window.open(URL.createObjectURL(fsRecent[+b.dataset.fo].f),'_blank');return}
-if(b.dataset.fq){if(await fsQDir.requestPermission({mode:'readwrite'})==='granted'){for(const it of fsRecent)if(it.copy==='wait')await fsCopy(it)}fsPanel(true);return}
-if(b.dataset.fqo){fsQDir=null;await fsPut('qdir',null);fsPanel(true);return}
-if(b.dataset.fqd){const h=await window.showDirectoryPicker({id:'vogelQuotes',mode:'readwrite'});if(fsDir&&await h.isSameEntry(fsDir)){alert('זו תיקיית ההדפסה. בחרו את תיקיית הצעות המחיר.');return}await fsPut('qdir',h);fsQDir=h;fsPanel(true);return}
-if(b.dataset.fpd){const h=await window.showDirectoryPicker({id:'vogelPrint',mode:'read'});if(fsQDir&&await h.isSameEntry(fsQDir)){alert('זו תיקיית הצעות המחיר. תיקיית ההדפסה צריכה להיות תיקייה נפרדת.');return}await fsPut('dir',h);fsDir=h;fsBase=true;fsStart();fsPanel(true)}
-}catch(err){if(err.name!=='AbortError')alert(err.message)}}}
+if(b.dataset.fset){fsSet=!fsSet;fsPanel(true,true);return}
+if(b.dataset.fs||b.dataset.fm||b.dataset.fo){b.style.opacity=.5;const f=await fsFileOf(b.dataset.fs||b.dataset.fm||b.dataset.fo);b.style.opacity='';if(b.dataset.fs)return fsShare(f);if(b.dataset.fm)return fsMail(f);window.open(URL.createObjectURL(f),'_blank');return}
+if(b.dataset.fqo){fsQDir=null;await fsPut('qdir',null);fsPanel(true,true);return}
+if(b.dataset.fqd){const h=await window.showDirectoryPicker({id:'vogelQuotes',mode:'readwrite'});if(fsDir&&await h.isSameEntry(fsDir)){alert('זו תיקיית ההדפסה. בחרו תיקייה אחרת.');return}await fsPut('qdir',h);fsQDir=h;fsPanel(true,true);return}
+if(b.dataset.fpd){const h=await window.showDirectoryPicker({id:'vogelPrint',mode:'read'});if(fsQDir&&await h.isSameEntry(fsQDir)){alert('זו תיקיית העותק הנוסף. תיקיית ההדפסה צריכה להיות תיקייה נפרדת.');return}await fsPut('dir',h);fsDir=h;fsBase=true;fsStart();fsPanel(true,true)}
+}catch(err){b.style.opacity='';if(err.name!=='AbortError')alert(err.message)}}}
 async function fsPng(buf){const lib=await pdfjs();const doc=await lib.getDocument({data:new Uint8Array(buf)}).promise;const pg=await doc.getPage(1);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:2400/Math.max(v0.width,v0.height)});
 const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;
 const b=await new Promise(r=>c.toBlob(r,'image/png'));return fsB64(await b.arrayBuffer())}
@@ -1030,7 +1039,7 @@ fsLast=String(r.name||m.n).replace(/\.pdf$/i,'')+(r.status&&r.status!=='ממתי
 const nf=new File([buf],String(r.name||m.n),{type:'application/pdf'});const it={f:nf,id:r.id||'',type:r.type||'',status:r.status||'',copy:''};fsRecent.unshift(it);fsRecent.length=Math.min(fsRecent.length,6);
 if(/^הצעת מחיר/.test(nf.name)||r.type==='הצעת מחיר')await fsCopy(it);fsPanel(true);if(tkTab==='bill'&&!blSel)blLoad(true)}
 catch(err){fsChip('err','⚠️ לא נקלט: '+m.n+' ('+err.message+'). מנסה שוב בעוד דקה');await new Promise(r=>setTimeout(r,4000));setTimeout(()=>{delete fsSeen[m.k]},60000)}}}
-finally{fsBusy=false;if(fsW&&$('#fsChip').dataset.st!=='err')fsChip('on','⚡ קליטה מהמחשב פעילה'+(fsLast?' · אחרון: '+fsLast:''),'תיקייה: '+fsDir.name)}}
+finally{fsBusy=false;if(fsW&&$('#fsChip').dataset.st!=='err')fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}}
 let pdfjsP=null;const pdfImgs={};
 // מציג PDF כתמונות של עמודים שלמים, בלי חלון צפייה פנימי וגלילה בתוכו. לחיצה על עמוד פותחת את הקובץ המלא
 async function pdfPages(url){if(pdfImgs[url])return pdfImgs[url];const lib=await pdfjs();const doc=await lib.getDocument({url}).promise;const out=[];
