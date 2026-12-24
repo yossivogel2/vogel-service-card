@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>מסמך · פוגל שרות קירור</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fa;--ink:#16202e;--mut:#556377;--line:#d5dde8;--blue:#1d4f91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif}
+header{background:var(--blue);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:20px;font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:16px;display:grid;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:700 17px Heebo,Arial,sans-serif;text-decoration:none;cursor:pointer}
+#pages{display:grid;gap:10px}
+#pages img{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
+.err{color:#b3261e;font-weight:500}.small{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>פוגל שרות קירור</h1><p id="sub">מסמך</p></header>
+<main>
+<p id="load" class="small">טוען את המסמך…</p>
+<p id="fail" class="err" hidden></p>
+<button type="button" class="btn" id="dl" hidden>⬇ הורדת המסמך (PDF)</button>
+<div id="pages" aria-label="תצוגת המסמך"></div>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s);
+const API='https://script.google.com/macros/s/AKfycbwcTcU9J7tVu5K5ZXPOrPpOnj8CyO5--N40kTynjxPnwObMlIAgLNlI8CJwSdCn8tET-A/exec';
+const t=new URLSearchParams(location.search).get('t')||'';
+const fail=m=>{$('#load').hidden=true;$('#fail').textContent=m;$('#fail').hidden=false};
+try{
+  if(!t)throw new Error('הקישור לא תקין.');
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({action:'dview',t})});const j=await r.json();if(!j.ok)throw new Error(j.error||'שגיאת שרת');
+  const s=atob(j.data.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  const name=j.data.name||'מסמך.pdf';document.title=name.replace(/\.pdf$/i,'')+' · פוגל שרות קירור';$('#sub').textContent=name.replace(/\.pdf$/i,'');
+  const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+  $('#dl').hidden=false;$('#dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name;a.click()};
+  $('#load').textContent='מכין תצוגה…';
+  try{
+    const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+    const doc=await lib.getDocument({data:u.slice(0)}).promise;
+    for(let i=1;i<=Math.min(doc.numPages,10);i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:1600/v0.width});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const im=document.createElement('img');im.alt='עמוד '+i;im.src=c.toDataURL('image/jpeg',.9);$('#pages').append(im)}
+  }catch(e){console.warn(e)}
+  $('#load').hidden=true;
+}catch(e){fail(e.message)}
+</script>
+</body>
+</html>
