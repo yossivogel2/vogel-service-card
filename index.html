@@ -992,14 +992,25 @@ function fsStart(){if(!fsW){fsW=new Worker(URL.createObjectURL(new Blob([fsWsrc]
 fsW.onmessage=e=>{const m=e.data;if(m.init){if(fsBase){fsBase=false;m.init.forEach(k=>fsSeen[k]=1);fsMark('')}return}if(m.err){fsChip('err','⚠️ אין גישה לתיקיית ההדפסה. לחצו לחיבור מחדש');return}if(fsSeen[m.k])return;fsSeen[m.k]=2;fsQ.push(m);fsRun()}}
 fsW.postMessage(fsDir);fsOn()}
 // מצב הכפתור למטה: קודם בוחרים את תיקיית הצעות המחיר (פעם אחת), ואחרי הפעלה מחדש של כרום מאשרים אותה בלחיצה
-function fsOn(){if(!fsQDir)return fsChip('q','📁 בחירת תיקיית הצעות מחיר','בוחרים פעם אחת את התיקייה החדשה "הצעות מחיר". כל הצעה שמודפסת תופיע בה עם השם המלא');if(!fsQOk)return fsChip('qask','▶ הפעלת שמירה לתיקייה '+fsQDir.name);fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}
+function fsOn(){if(!fsQDir)return fsChip('q','📁 בחירת תיקיית הצעות מחיר','בוחרים פעם אחת את התיקייה החדשה "הצעות מחיר". כל הצעה שמודפסת תופיע בה עם השם המלא');if(!fsQOk)return fsChip('qask','▶ הפעלת שמירה לתיקייה '+fsQDir.name);fsQClean();fsChip('on','📄 מסמכים'+(fsLast?' · אחרון: '+fsLast:''),'קליטה מהמחשב פעילה · תיקייה: '+fsDir.name)}
 const fsB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 // העתק של הצעת המחיר, עם השם המלא, לתיקייה שנבחרה פעם אחת (למשל תיקיית הצעות המחיר בשרת במשרד). את התיקייה הזו לא קולטים
 // מה שכבר נקלט (שם|גודל|זמן שינוי) נשמר בדפדפן, כך שגם אחרי הפעלה מחדש לא קולטים פעמיים. בשרת יש בדיקה נוספת לפי תוכן הקובץ
 async function fsMark(k){if(k)fsSeen[k]=1;const a=Object.keys(fsSeen).filter(x=>fsSeen[x]===1).slice(-800);await fsPut('seen',a)}
 async function fsFree(dir,name){let nm=name,i=2;while(true){try{await dir.getFileHandle(nm);nm=name.replace(/(\.pdf)?$/i,' ('+(i++)+')$1')}catch(e){return nm}}}
 async function fsCopy(it){if(!fsQDir){it.copy='';return}try{if(await fsQDir.queryPermission({mode:'readwrite'})!=='granted'){it.copy='wait';return}
+// הדפסה חוזרת של אותה הצעה (אותו מספר ולקוח) מחליפה את הקובץ הקודם. כרום כותב קודם קובץ זמני ומחליף רק כשהכתיבה הושלמה.
+// אם הקובץ הישן פתוח ונעול, או שהשם נקרא בספק, החדש נשמר לידו (2)
+if(fsQRep(it.f.name)){try{const h=await fsQDir.getFileHandle(it.f.name,{create:true});const w=await h.createWritable();await w.write(it.f);await w.close();it.copy='ok';return}catch(e){console.warn('replace',e)}}
 const nm=await fsFree(fsQDir,it.f.name);const h=await fsQDir.getFileHandle(nm,{create:true});const w=await h.createWritable();await w.write(it.f);await w.close();it.copy='ok'}catch(e){console.warn(e);it.copy='err'}}
+const fsQRep=n=>/^הצעת מחיר \d{6,8} - .+\.pdf$/i.test(n)&&!/לבדיקה|\(\d+\)\.pdf$/i.test(n);
+// סידור חד פעמי של הכפילויות שכבר בתיקייה: מכל הצעה נשארת ההדפסה האחרונה בשם המלא. רק קבצים שהאפליקציה כתבה (הצעת מחיר NNN - לקוח), לא נוגעים בשום קובץ אחר
+async function fsQClean(){if(!fsQDir||!fsQOk||fsQClean.run)return;fsQClean.run=1;try{if(await fsGet('qclean').catch(()=>0))return;const g={};
+for await(const [n,h] of fsQDir.entries()){if(h.kind!=='file')continue;const m=n.match(/^(הצעת מחיר \d{6,8} - .+?)(?: \((\d+)\))?\.pdf$/i);if(!m||/לבדיקה/.test(n))continue;const b=m[1]+'.pdf';(g[b]=g[b]||[]).push({n,f:await h.getFile()})}
+let c=0;for(const b in g){const a=g[b];if(a.length<2||!a.some(x=>x.n===b))continue;a.sort((x,y)=>y.f.lastModified-x.f.lastModified);const top=a[0];
+try{if(top.n!==b){const h=await fsQDir.getFileHandle(b);const w=await h.createWritable();await w.write(top.f);await w.close()}
+for(const x of a)if(x.n!==b){await fsQDir.removeEntry(x.n);c++}}catch(e){console.warn('qclean',b,e)}}
+await fsPut('qclean',1);if(c){fsLast='סודרו '+c+' כפילויות בתיקייה '+fsQDir.name;fsOn()}}catch(e){console.warn(e)}}
 // וואטסאפ ווב: פותח את הצ'אט של הלקוח עם הודעה מוכנה וקישור אישי למסמך הזה בלבד. את "שלח" לוחצים בוואטסאפ
 // שליחה ללקוח. וואטסאפ: הקובץ עובר לאפליקציית וואטסאפ במחשב עם שם באנגלית (שם בעברית מגיע שם כג'יבריש). מייל: טיוטה עם ה-PDF מצורף, נפתחת בתוכנת המייל
 const fsLatin=n=>{const no=(String(n).match(/\d{6,8}/)||[''])[0];const t=/^הצעת מחיר/.test(n)?'Quote':/^הזמנה/.test(n)?'Order':/^חשבונית/.test(n)?'Invoice':/^קבלה/.test(n)?'Receipt':/^תעודת משלוח/.test(n)?'Delivery-note':'Document';return 'Vogel-'+t+(no?'-'+no:'')+'.pdf'};
