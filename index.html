@@ -801,6 +801,7 @@ ${cuFilesH(u,ts)}
 <h4>כרטיסי שירות</h4>${cardH(cs)||'<p class="small">אין כרטיסים דיגיטליים למתקן.</p>'}
 <h4>משימות והיסטוריה</h4>${taskH(ts)+oldH(os)||'<p class="small">אין משימות או היסטוריה למתקן.</p>'}</div></details>`});
 const cs0=d.cards.filter(x=>!keys.has(x.key)),ts0=d.tasks.filter(t=>!t.keys.some(k=>keys.has(k)));
+const dc=d.docs||[];if(dc.length)h+=`<h3 class="cuT">מסמכי הלקוח בלי מתקן (${dc.length})</h3>`+dc.map(f=>`<div class="cuI"><span><b>${esc(f.name.replace(/\.pdf$/i,''))}</b> · ${esc(fmtD(f.date))}</span><button type="button" class="btn" data-file="${esc(f.id)}">📄 פתיחה</button></div>`).join('');
 if(cs0.length||ts0.length)h+=`<h3 class="cuT">כרטיסים ומשימות של הלקוח בלי מתקן מזוהה</h3>${cardH(cs0)}${taskH(ts0)}`;
 L.innerHTML=h;
 $('#cuBack').onclick=()=>{cuCur=null;cuList()};
@@ -913,7 +914,7 @@ if(!blArch)blTaskItems().forEach(x=>g(x.uno,x.t.customer).tasks.push(x));blRows.
 return[...m.values()].map(f=>{f.bills.sort((a,b)=>a.stage-b.stage||b.days-a.days);f.stage=f.bills.length?f.bills[0].stage:-1;f.days=f.bills.reduce((x,b)=>Math.max(x,b.days||0),0);f.late=f.days>=5||f.tasks.some(x=>x.late);f.noOrd=f.bills.some(b=>!b.order)||f.tasks.some(x=>!x.t.order);f.bad=f.bills.some(b=>b.orderFile&&blCheck(b).some(c=>c.st==='bad'));return f}).sort((a,b)=>(b.late-a.late)||(b.days-a.days)||a.customer.localeCompare(b.customer,'he'))}
 function blRender(){const L=$('#tkList');const F=blFolders();
 const stName=f=>f.stage>=0?blSt[f.stage]:'🔧 משימה פתוחה';
-let h=`<div class="fbar" style="margin-bottom:8px;justify-content:space-between"><b style="font-size:18px">📂 תיקים בחוץ${blArch?' · ארכיון (חזרו פנימה)':''}</b><span>${blArch?'':`<span class="tg r">${F.filter(f=>f.days>=5).length} תקועים 5 ימים ומעלה</span>`}${blInFolder&&!blArch?`<a class="btn" href="${esc(blInFolder)}" target="_blank" rel="noopener" title="לכאן שומרים את הזמנות הסיכום מקומקס כ-PDF">📁 תיקיית ההזמנות</a>`:''}<button type="button" class="btn" id="blA">${blArch?'→ חזרה ללוח':'🗄 ארכיון'}</button></span></div>`;
+let h=`<div class="fbar" style="margin-bottom:8px;justify-content:space-between"><b style="font-size:18px">📂 תיקים בחוץ${blArch?' · ארכיון (חזרו פנימה)':''}</b><span>${blArch?'':`<span class="tg r">${F.filter(f=>f.days>=5).length} תקועים 5 ימים ומעלה</span>`}${blInFolder&&!blArch?`<a class="btn" href="${esc(blInFolder)}" target="_blank" rel="noopener" title="כל המסמכים שהודפסו מקומקס, בדרייב">📁 כל המסמכים</a>`:''}<button type="button" class="btn" id="blA">${blArch?'→ חזרה ללוח':'🗄 ארכיון'}</button></span></div>`;
 if(!blArch){const cnt=k=>F.filter(f=>k==='all'||(k==='t'?f.stage<0:f.stage===+k)).length;h+='<div class="blF" role="group" aria-label="סינון לפי שלב">'+[['all','הכל'],['t','🔧 משימה פתוחה'],...blSt.slice(0,4).map((x,i)=>[String(i),x])].map(([k,l])=>`<button type="button" data-fl="${k}" aria-pressed="${blFl===k}">${esc(l)} (${cnt(k)})</button>`).join('')+'</div>'}
 const V=blArch?F:F.filter(f=>blFl==='all'||(blFl==='t'?f.stage<0:f.stage===+blFl));
 if(blSel&&!blSel.startsWith('IN:')&&!F.some(f=>f.key===blSel))blSel=null;
