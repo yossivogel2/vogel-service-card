@@ -1,4 +1,4 @@
-/* רכבים וטכנאים: נטען רק אצל מנהלים, בלחיצה על הלשונית, ונפתח עם סיסמה נפרדת.
+/* רכבים וטכנאים: נטען רק אצל מנהלים, בלחיצה על הלשונית.
    אין כאן שום פרט אמיתי, כי הדף ציבורי. הכול מגיע מהשרת (הפעולות fleet... בקובץ Code.gs).
    המסך יושב ב-shadow root כדי שהעיצוב שלו והעיצוב של האפליקציה לא יתערבבו. */
 window.flMount=({host,api,b64dl,badge})=>{
@@ -16,7 +16,7 @@ nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);co
 .pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .org{background:var(--org);border-color:var(--org);color:#fff}
 .lnk{border:0;background:none;color:var(--link);text-decoration:underline;padding:0 4px;font-weight:500}
-#fl.busy{cursor:progress}#fl.busy button,#fl.busy select,#fl.busy input{pointer-events:none}.docs button{min-height:40px;font-size:15px}.foot{margin:18px 0 0;text-align:end}
+#fl.busy{cursor:progress}#fl.busy button,#fl.busy select,#fl.busy input{pointer-events:none}.docs button{min-height:40px;font-size:15px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .bar input{flex:1 1 200px;max-width:360px}
 h2{font-size:20px;margin:24px 0 8px;line-height:1.2}h2:first-child{margin-top:0}
@@ -73,8 +73,6 @@ td{border:0;padding:0}td[data-l]::before{content:attr(data-l);display:block;font
 <dialog id="fd" aria-labelledby="fT"><form id="f" autocomplete="off" novalidate><div class="dh"><h2 id="fT"></h2><button type="button" data-a="fclose">ביטול</button></div><div class="db" id="fB"></div><div class="act"><button class="org" id="fS">שמירה</button></div></form></dialog>
 <dialog id="sh" aria-labelledby="sT"><div class="dh"><h2 id="sT">שליחת פרטי טכנאי</h2><button data-a="sclose">סגירה</button></div><div class="db"><fieldset><legend>אילו פרטים</legend><div class="cks" id="sF"></div></fieldset><fieldset><legend>אילו טכנאים</legend><div class="cks" id="sP"></div></fieldset><label for="sX"><b>כך זה יישלח, אפשר לתקן כאן</b></label><textarea id="sX" rows="8"></textarea><p id="sN" class="mut" style="margin:8px 0 0">התוכנה לא נפתחה? <a id="sV" target="_blank" rel="noopener" style="color:var(--link)">שליחה דרך הדפדפן</a></p></div><div class="act"><button data-a="copy" style="flex:1;min-height:50px">העתקה</button><a class="btn wa" id="sW" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div></dialog>
 <div id="toast" role="status" popover="manual"><span id="tM"></span><button data-a="undo">ביטול הפעולה</button></div>
-<p class="foot"><button class="lnk" data-a="pw">שינוי סיסמת המסך</button></p>
-<dialog id="lk" aria-labelledby="lT" style="max-width:440px"><form id="lf" novalidate><div class="dh"><h2 id="lT"></h2><button type="button" data-a="lclose">סגירה</button></div><div class="db"><p id="lN" style="margin-top:0"></p><p class="err" id="lE" role="alert" hidden></p><div class="two"><label class="full" id="lOl">סיסמה נוכחית<input type="password" id="lO" autocomplete="current-password"></label><label class="full"><span id="lP1"></span><input type="password" id="lPw"></label><label class="full" id="lP2l">שוב, לאימות<input type="password" id="lPw2" autocomplete="new-password"></label></div></div><div class="act"><button class="org" id="lG">אישור</button></div></form></dialog>
 </div>`;
 const $=i=>root.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -166,7 +164,7 @@ const mark=()=>prev=JSON.stringify(S);
 const same=(a,b)=>JSON.stringify({...a,ver:0})===JSON.stringify({...b,ver:0});
 function diff(a,b){return['cars','techs'].flatMap(k=>[...b[k].filter(o=>{const p=a[k].find(x=>x.id===o.id);return!p||!same(p,o)}).map(o=>({k,o})),...a[k].filter(p=>!b[k].some(o=>o.id===p.id)).map(o=>({k,o,del:true}))])}
 const setBusy=v=>{busy=v;$('fl').classList.toggle('busy',v);$('fS').textContent=v?'שומר…':'שמירה'};
-async function A(action,body){try{return await api(action,{...body,token:tok()})}catch(e){if(e.message==='FLEET_LOCKED'){setTok('');lock('צריך להקליד שוב את הסיסמה');throw new Error('הכניסה למסך פגה. אחרי הסיסמה צריך לשמור שוב')}throw e instanceof SyntaxError||e instanceof TypeError?new Error('אין חיבור לשרת, אפשר לנסות שוב'):e}}
+async function A(action,body){try{return await api(action,body)}catch(e){throw e instanceof SyntaxError||e instanceof TypeError?new Error('אין חיבור לשרת, אפשר לנסות שוב'):e}}
 async function commit(msg,undo=true){const was=JSON.parse(prev),ch=diff(was,S);if(!ch.length){prev=null;draw();return true}
  setBusy(true);say('שומר…',false,true);
  try{for(const x of await A('fleetPut',{ch})){const o=S[x.k].find(o=>o.id===x.id);if(o)o.ver=x.ver}
@@ -199,7 +197,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||bu
  else if(a==='km'){const v=+$('km').value.replace(/\D/g,''),c=car(n);if(!v)return;if(v<c.km)return say('המספר נמוך מהק"מ הקודם. לתיקון: עריכת פרטים',false);mark();c.km=v;c.kmAt=D(0);commit('הק"מ עודכן')}
  else if(a==='off'){mark();const c=car(n);if(!c.off)assign(c,0);c.off=!c.off;commit(c.off?'הרכב יצא משימוש. ההיסטוריה נשמרת':'הרכב חזר לשימוש')}
  else if(a==='offT'){mark();const t=tec(n),c=carOf(t);if(!t.off&&c)assign(c,0);t.off=!t.off;commit(t.off?'הטכנאי הועבר לרשימת מי שסיים'+(c?', והרכב התפנה':''):'הטכנאי חזר לרשימה')}
- else if(a==='undo'&&prev)undo();else if(a==='dopen')docOpen(n);else if(a==='ddel'){mark();rec().docs.splice(n,1);commit('המסמך הוסר מהכרטיס')}else if(a==='lock')lock('');else if(a==='pw')passForm();else if(a==='lclose')$('lk').close()});
+ else if(a==='undo'&&prev)undo();else if(a==='dopen')docOpen(n);else if(a==='ddel'){mark();rec().docs.splice(n,1);commit('המסמך הוסר מהכרטיס')}else if(a==='load')load()});
 const rec=()=>(cur[0]==='car'?car:tec)(cur[1]);
 async function docOpen(i){const d=rec().docs[i];setBusy(true);say('פותח…',false,true);try{const r=await A('fleetDocOpen',{id:d.id});b64dl(r.name,r.mime,r.b64);say('המסמך ירד למכשיר',false)}catch(e){say('לא נפתח: '+e.message,false)}finally{setBusy(false)}}
 async function shrink(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<1.5e6)return f;try{const b=await createImageBitmap(f),k=Math.min(1,2200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));return o?new File([o],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
@@ -214,21 +212,6 @@ root.addEventListener('change',e=>{const x=e.target;if(busy)return;
 root.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;draw();$('q').focus();$('q').setSelectionRange(p,p)}});
 $('card').addEventListener('close',()=>{cur=null;const t=$('toast');if(t.parentNode===$('card'))$('fl').append(t)});$('fd').addEventListener('close',()=>{F=null});
 
-/* סיסמת המסך. הכניסה נשמרת רק בחלון הזה, עד 6 שעות בלי שימוש */
-function tok(){try{return sessionStorage.getItem('flT')||''}catch(e){return tok.v||''}}
-function setTok(v){tok.v=v;try{v?sessionStorage.setItem('flT',v):sessionStorage.removeItem('flT')}catch(e){}}
-let mode='';
-function lkShow(m,note){mode=m;$('lT').textContent=m==='set'?'בחירת סיסמה למסך':m==='change'?'שינוי סיסמה':'כניסה לרכבים וטכנאים';
- $('lN').textContent=m==='set'?'במסך הזה יש פרטים אישיים ותעודות זהות, ולכן יש לו סיסמה משלו. לפחות 8 תווים. מוסרים אותה רק למי שצריך לראות את הפרטים.':note||(m==='change'?'אחרי השינוי כולם ייכנסו עם הסיסמה החדשה.':'');
- $('lOl').hidden=m!=='change';$('lP2l').hidden=m==='in';$('lP1').textContent=m==='change'?'סיסמה חדשה':'סיסמה';$('lPw').autocomplete=m==='in'?'current-password':'new-password';for(const i of['lO','lPw','lPw2'])$(i).value='';$('lE').hidden=true;if(!$('lk').open)$('lk').showModal();$(m==='change'?'lO':'lPw').focus()}
-const lockView=()=>{if(!S.cars.length&&!S.techs.length)$('main').innerHTML='<div class="list empty"><p>המסך נעול.</p><button class="pri" data-a="lock">כניסה עם סיסמה</button></div>'};
-async function lock(note){lockView();try{const r=await api('fleetOpen');lkShow(r.setup?'set':'in',note)}catch(e){$('main').innerHTML='<div class="list empty"><p class="err"></p><button data-a="lock">ניסיון נוסף</button></div>';$('main').querySelector('p').textContent='לא הצלחתי לטעון: '+e.message}}
-const passForm=()=>lkShow('change');
-$('lf').addEventListener('submit',async e=>{e.preventDefault();if($('lG').disabled)return;const p=$('lPw').value,er=m=>{$('lE').textContent=m;$('lE').hidden=false};
- if(mode!=='in'){if(p.length<8)return er('הסיסמה צריכה לפחות 8 תווים');if(p!==$('lPw2').value)return er('שתי הסיסמאות לא זהות')}
- $('lG').disabled=true;$('lG').textContent='רגע…';
- try{if(mode==='change')await A('fleetPass',{old:$('lO').value,pass:p});const r=await api('fleetOpen',{pass:p,set:mode==='set'});setTok(r.token);$('lk').close();for(const i of['lO','lPw','lPw2'])$(i).value='';if(mode==='change')say('הסיסמה הוחלפה',false);else if(!$('fd').open)await load()}
- catch(e){er(e.message)}finally{$('lG').disabled=false;$('lG').textContent='אישור'}});
-async function load(){if(!S.cars.length&&!S.techs.length)$('main').innerHTML='<p class="mut">טוען…</p>';try{S=await A('fleetGet');draw()}catch(e){if(tok()){$('main').innerHTML='<div class="list empty"><p class="err"></p><button data-a="lock">ניסיון נוסף</button></div>';$('main').querySelector('p').textContent='לא הצלחתי לטעון: '+e.message}}}
-tok()?load():lock('');
+async function load(){if(!S.cars.length&&!S.techs.length)$('main').innerHTML='<p class="mut">טוען…</p>';try{S=await A('fleetGet');draw()}catch(e){$('main').innerHTML='<div class="list empty"><p class="err"></p><button data-a="load">ניסיון נוסף</button></div>';$('main').querySelector('p').textContent='לא הצלחתי לטעון: '+e.message}}
+load();
 };

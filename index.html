@@ -638,7 +638,7 @@ $('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-op
 /* server mode */
 $('#lGo').onclick=async()=>{const c=$('#lCode').value.trim(),e=$('#lErr');e.hidden=true;me={code:c};try{const u=await api('login');me={code:c,...u};ls.set(K.user,me);startSrv()}catch(err){me=null;e.textContent=err.message;e.hidden=false}};
 $('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click()});
-$('#sOut').onclick=()=>{$('#tInv').hidden=true;$('#tQuote').hidden=true;$('#vQuote').innerHTML='';$('#tFleet').hidden=true;$('#vFleet').innerHTML='';try{sessionStorage.removeItem('flT')}catch(e){}$('#tBon').hidden=true;const c=me&&me.code;if(c&&API)swReady.then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>{if(sb)fetch(API,{method:'POST',body:JSON.stringify({action:'pushUnsub',endpoint:sb.endpoint,code:c})})}).catch(()=>{});$('#whoBox').hidden=true;$('#pushBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
+$('#sOut').onclick=()=>{$('#tInv').hidden=true;$('#tQuote').hidden=true;$('#vQuote').innerHTML='';$('#tFleet').hidden=true;$('#vFleet').innerHTML='';$('#tBon').hidden=true;const c=me&&me.code;if(c&&API)swReady.then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(sb=>{if(sb)fetch(API,{method:'POST',body:JSON.stringify({action:'pushUnsub',endpoint:sb.endpoint,code:c})})}).catch(()=>{});$('#whoBox').hidden=true;$('#pushBox').hidden=true;me=null;ls.set(K.user,null);$('#lCode').value='';view('Login')};
 function taskShow(){const on=!!f.taskId.value;$('#taskBox').hidden=!on;if(on)$('#taskNote').textContent='מקושר למשימה: '+(f.taskTitle.value||'');}
 $('#taskUnlink').onclick=()=>{if(!confirm('לנתק את הכרטיס מהמשימה? המשימה לא תיסגר אוטומטית כשהכרטיס יישלח.'))return;f.taskId.value='';f.taskTitle.value='';taskShow();save()};
 $('#tkFree').onclick=()=>{const d=data();if((d.desc||d.customer)&&!confirm('יש כרטיס פתוח שלא נשלח. לפתוח כרטיס חדש? הכרטיס הפתוח יימחק.'))return;blank();save();view('New')};
@@ -1202,11 +1202,11 @@ if(me&&me.manager)window.qqMount({esc,makePdf,mail:fsMail,
 dirReady:async()=>{if(!fsQDir)return false;try{let p=await fsQDir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await fsQDir.requestPermission({mode:'readwrite'});fsQOk=p==='granted';if(fsDir&&fsW)fsOn();return fsQOk}catch(e){return false}},
 save:async f=>{const name=await fsFree(fsQDir,f.name);const w=await(await fsQDir.getFileHandle(name,{create:true})).createWritable();await w.write(f);await w.close();return{dir:fsQDir.name,name}}},cfg)})();
 try{await qqP}catch(e){V.innerHTML='<p class="err"></p><button type="button" class="btn">ניסיון נוסף</button>';V.firstChild.textContent='לא הצלחתי לטעון: '+e.message;V.lastChild.onclick=()=>qqOpen()}finally{qqP=null}}
-// רכבים וטכנאים (מנהלים בלבד, עם סיסמה נפרדת): הקוד בקובץ fleet.js, כל הנתונים מגיעים מהשרת
+// רכבים וטכנאים (מנהלים בלבד): הקוד בקובץ fleet.js, כל הנתונים מגיעים מהשרת
 function flBadge(n){$('#tFleet').textContent='🚐 רכבים וטכנאים'+(n?` (${n})`:'')}
 let flP=null;
 async function flOpen(){const V=$('#vFleet');if(!me||!me.manager||V.querySelector('.flHost')||flP)return;V.innerHTML='<p class="small">טוען…</p>';
-flP=(async()=>{if(!window.flMount)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='fleet.js?v=1';s.onload=ok;s.onerror=()=>no(new Error('הקובץ לא נטען'));document.head.append(s)});
+flP=(async()=>{if(!window.flMount)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='fleet.js?v=2';s.onload=ok;s.onerror=()=>no(new Error('הקובץ לא נטען'));document.head.append(s)});
 if(me&&me.manager){V.innerHTML='<div class="flHost"></div>';window.flMount({host:V.firstChild,api,b64dl,badge:flBadge})}})();
 try{await flP}catch(e){V.innerHTML='<p class="err"></p><button type="button" class="btn">ניסיון נוסף</button>';V.firstChild.textContent='לא הצלחתי לטעון: '+e.message;V.lastChild.onclick=()=>flOpen()}finally{flP=null}}
 if(API){if(me&&me.code)startSrv();else view('Login')}
